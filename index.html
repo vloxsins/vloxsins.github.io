@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="A little corner of the internet belonging to fear.">
+  <title>fear — about me</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090a0d; --text:#f1f0ed; --muted:#96969d; --line:#292a31; --accent:#c9a8ff; }
+    * { box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { margin:0; background:radial-gradient(ellipse at 50% 20%, #1b1822 0, var(--bg) 48rem); color:var(--text); font:16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color:inherit; text-decoration:none }
+    a:hover { color:var(--accent) }
+    .wrap { width:min(100% - 40px, 760px); margin:auto }
+    header { min-height:100svh; display:grid; place-items:center; text-align:center; position:relative; padding:72px 0 110px }
+    .orbit { width:112px; height:112px; border:1px solid #ffffff28; border-radius:50%; display:grid; place-items:center; margin:0 auto 27px; background:linear-gradient(145deg,#292432,#111116); box-shadow:0 0 80px #b783ff18; color:#e3d3ff; font-size:35px; }
+    .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.22em; text-transform:uppercase }
+    h1 { margin:6px 0 0; font-size:clamp(48px, 10vw, 88px); line-height:1; letter-spacing:-.065em; font-weight:650 }
+    .tagline { margin:18px 0 7px; color:#d3c0f2; font-size:18px }
+    .place { color:var(--muted); font-size:14px }
+    .links { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:27px }
+    .links a { border:1px solid var(--line); padding:8px 15px; border-radius:99px; font-size:13px; transition:.2s }
+    .links a:hover { border-color:var(--accent); transform:translateY(-2px) }
+    .scroll { position:absolute; bottom:28px; color:var(--muted); font-size:11px; letter-spacing:.16em; text-transform:uppercase }
+    .scroll::after { content:""; display:block; height:24px; width:1px; margin:10px auto 0; background:linear-gradient(var(--accent),transparent) }
+    main { padding:15px 0 90px }
+    section { border-top:1px solid var(--line); padding:32px 0 }
+    h2 { margin:0 0 12px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); font-weight:550 }
+    p { margin:0; color:#d0cfd4; max-width:650px }
+    .chips { display:flex; gap:9px; flex-wrap:wrap; margin-top:17px }
+    .chips span { border:1px solid var(--line); border-radius:99px; padding:5px 12px; color:#c8c5ce; font-size:13px }
+    footer { border-top:1px solid var(--line); padding:20px 0 36px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:12px }
+    @media (max-width:500px) { .wrap{width:min(100% - 32px,760px)} header{min-height:92svh} footer{flex-direction:column} }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{transition:none!important} }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div>
+      <!-- Replace the star with your initials or a small emoji. -->
+      <div class="orbit" aria-hidden="true">✦</div>
+      <div class="eyebrow">a little corner of the internet</div>
+      <h1>fear</h1>
+      <p class="tagline">making things, finding wonder</p>
+      
+    </div>
+    <a class="scroll" href="#about">scroll to explore</a>
+  </header>
+  <main class="wrap">
+    <section id="about">
+      <h2>About</h2>
+      <p>Welcome to my corner of the internet. I am putting this space together to share a little about myself and the things I make. More soon.</p>
+    </section>
+    <section>
+      <h2>Things I like</h2>
+      <p>I will add some of my favorite things here soon.</p>
+      
+    </section>
+    <section>
+      <h2>Currently</h2>
+      <p>Working on this page and deciding what to share next.</p>
+    </section>
+  </main>
+  <footer class="wrap"><span>Made with care by fear</span><span>© <span id="year"></span></span></footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
+
+
+
