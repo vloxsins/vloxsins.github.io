@@ -421,7 +421,7 @@
     body.scrollTop = y;
   }
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=3' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=4' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     panel = h('aside', { class: 'ed', 'aria-label': 'Site editor' }, [

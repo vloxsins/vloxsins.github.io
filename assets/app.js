@@ -421,6 +421,7 @@
       var cov = safeSrc(t.cover) || avatarSrc();
       if ($('cover').getAttribute('src') !== cov) $('cover').src = cov;
       $('live').hidden = !live;
+      $('player').classList.toggle('idle', idle);
       $('pp').hidden = live || idle || embed;
       $('skip').hidden = live || idle || queue().length < 2;
       $('splink').hidden = !live;
@@ -778,7 +779,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=3' });
+    var s = h('script', { src: 'assets/editor.js?v=4' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

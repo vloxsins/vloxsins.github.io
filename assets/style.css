@@ -162,7 +162,8 @@ section { min-height: 100svh; position: relative; display: grid; place-items: ce
 .sticker img { width: 100%; height: auto; pointer-events: none; }
 body.editing .sticker { pointer-events: auto; cursor: grab; outline: 1px dashed var(--accent); outline-offset: 4px; }
 body.editing .sticker.drag { cursor: grabbing; }
-.hero, .info, .credit, .down { position: relative; z-index: 2; }
+.hero, .info, .credit { position: relative; z-index: 2; }
+.down { z-index: 2; }
 
 /* lock popup */
 .lock { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -212,3 +213,5 @@ body.editing .sticker.drag { cursor: grabbing; }
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 main { position: relative; z-index: 1; }
 body.glass .card, body.glass .credit { background: color-mix(in srgb, var(--card) 68%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+.player.idle .row { display: none; }
+.player.idle .lyrics { height: 44px; margin-top: 4px; }
