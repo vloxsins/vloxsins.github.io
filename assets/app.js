@@ -992,7 +992,7 @@
   }
   Site.scrollTo = scrollTo;
   if (window.Lenis && !reduce) {
-    lenis = new window.Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.1, smoothWheel: true });
+    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1, smoothWheel: true });  // same feel as pray.rip: Lenis at its standard settings
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     lenis.stop();
   }
@@ -1053,12 +1053,12 @@
     if (!Site.cfg) return;
     var y = scrollY(), vh = innerHeight, T = tops(), hero = Site.cfg.hero.show !== false, first = hero && T.length > 1 ? T[1] : 0;
     dir = y > lastY ? 1 : y < lastY ? -1 : dir; lastY = y;
-    // the hero sinks, shrinks and blurs away as you scroll, like pray.rip
+    // like pray.rip, the banner scrolls away with the page and fades as it goes
     var p = first ? Math.min(1, Math.max(0, y / first)) : 0;
     if (!reduce && hero) {
-      $('hero').style.transform = 'translateY(' + (p * 90) + 'px) scale(' + (1 - p * .08) + ')';
-      $('hero').style.opacity = String(1 - p * 1.1);
-      $('hero').style.filter = p > .02 ? 'blur(' + (p * 8).toFixed(1) + 'px)' : '';
+      $('hero').style.transform = '';
+      $('hero').style.filter = '';
+      $('hero').style.opacity = String(Math.max(0, 1 - Math.max(0, p - .15) * 1.6));
       $('down').style.opacity = String(1 - p * 3);
     }
     var vw = $('views'); if (vw) vw.classList.toggle('gone', y > vh * .12);
@@ -1187,7 +1187,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=10' });
+    var s = h('script', { src: 'assets/editor.js?v=11' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

@@ -29,7 +29,7 @@ img { display: block; }
 section { min-height: 100svh; position: relative; display: grid; place-items: center; padding: 32px 20px; }
 
 /* section 1 */
-.hero { display: flex; flex-direction: column; align-items: center; gap: 46px; width: 100%; will-change: transform, opacity, filter; }
+.hero { display: flex; flex-direction: column; align-items: center; gap: 46px; width: 100%; will-change: opacity; }
 .banner { position: relative; width: min(620px, 100%); aspect-ratio: 620 / 260; overflow: hidden; border-radius: 4px; background: var(--line); }
 .art { position: absolute; inset: -4%; background: center 38% / cover no-repeat; animation: drift 18s ease-in-out infinite alternate; }
 .art video, .art img { width: 100%; height: 100%; object-fit: cover; }
@@ -147,7 +147,8 @@ section { min-height: 100svh; position: relative; display: grid; place-items: ce
 .line.on { opacity: 1; filter: none; transform: scale(1); color: var(--ink); font-weight: 600; }
 .lyrics .note { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--mute); }
 .embed { margin-top: 14px; border-radius: 12px; overflow: hidden; }
-.embed.ghost { position: absolute; width: 300px; height: 80px; left: -9999px; top: 0; opacity: 0; pointer-events: none; margin: 0; }
+/* the hidden Spotify player stays inside the window (browsers never load a player parked off screen) but is see-through and can't be clicked */
+.embed.ghost { position: fixed; width: 300px; height: 80px; right: 0; bottom: 0; opacity: .01; pointer-events: none; margin: 0; z-index: 0; }
 .embed iframe { display: block; border: 0; }
 
 /* credit */

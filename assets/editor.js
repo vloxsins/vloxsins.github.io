@@ -674,13 +674,15 @@
 
   /* ---------- panel ---------- */
   var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (f) { return setTimeout(f, 16); };
-  var nav, ind, navX = 0, navT = 0, navAnim = false, navDragged = false, shownTab = null, query = '';
+  var nav, ind, navX = 0, navT = 0, navRun = 0, navAnim = false, navDragged = false, shownTab = null, query = '';
   function navMax() { return Math.max(0, nav.scrollWidth - nav.clientWidth); }
   // the tab row glides to a spot instead of jumping
   function navTo(x) {
     navT = Math.max(0, Math.min(navMax(), x));
     if (navAnim) return; navAnim = true; navX = nav.scrollLeft;
+    var run = ++navRun;  // only one glide runs at a time, so a drag or a new tab can't start a second one
     (function step() {
+      if (run !== navRun || !navAnim) return;
       navX += (navT - navX) * .16;
       if (Math.abs(navT - navX) < .5) navX = navT;
       nav.scrollLeft = navX; arrows();
