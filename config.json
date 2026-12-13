@@ -139,7 +139,14 @@
     "autoplay": true,
     "volume": 0.3,
     "shuffle": false,
-    "queue": []
+    "queue": [
+      {
+        "url": "https://open.spotify.com/track/0TWwZozgRkMjl4n6ONWHhC?si=7263cb77a79a4e97",
+        "title": "Entropy",
+        "artist": "Awkward Marina",
+        "cover": "assets/u/mxlzgue2-image-2026-12-14-021309332.png"
+      }
+    ]
   },
   "widgets": [
     {
