@@ -30,7 +30,7 @@
     "glass": false,
     "effect": "none",
     "dots": true,
-    "layout": "bubble"
+    "layout": "long"
   },
   "hero": {
     "show": true,
