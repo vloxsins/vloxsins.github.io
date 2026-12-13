@@ -53,6 +53,22 @@
       },
       "type": {
         "use": "main"
+      },
+      "tagline": {
+        "use": "",
+        "a": "#0b0b0b",
+        "b": "#8a8a8a",
+        "c": "",
+        "angle": 135,
+        "move": true
+      },
+      "location": {
+        "use": "",
+        "a": "#0b0b0b",
+        "b": "#8a8a8a",
+        "c": "",
+        "angle": 135,
+        "move": true
       }
     }
   },
