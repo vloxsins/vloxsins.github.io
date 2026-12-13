@@ -243,6 +243,39 @@
     ['Spotify', 'fa-brands fa-spotify', '#1db954'], ['Steam', 'fa-brands fa-steam', '#66c0f4'], ['Xbox', 'fa-brands fa-xbox', '#107c10'],
     ['PlayStation', 'fa-brands fa-playstation', '#0070d1'], ['Minecraft', 'fa-solid fa-cubes', '#5d9b3a'], ['Apple', 'fa-brands fa-apple', '#a3a3a3']
   ];
+  // ready-made looks: each one sets colours, fonts, effects, background and gradients in one go
+  var TEMPLATES = [
+    ['Void', 'Pure black, white text, falling snow', { preset: 'void', bg: '#000000', card: '#050505', ink: '#ffffff', soft: '#bdbdbd', mute: '#6b6b6b', line: '#1a1a1a', accent: '#ffffff',
+      font: 'Montserrat', fontName: '', radius: 26, glass: false, effect: 'snow', wallpaper: 'none', grayscalePfp: true, grad: { a: '#0b0b0b', b: '#8a8a8a', c: '', angle: 135, animate: true }, gradButtons: false, gradBorder: false, gradBg: false }, 'chips'],
+    ['Clean', 'Bright and simple', { preset: 'light', bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b',
+      font: 'Inter', fontName: '', radius: 22, glass: false, effect: 'none', wallpaper: 'none', grayscalePfp: false, grad: { a: '#0b0b0b', b: '#8a8a8a', c: '', angle: 135, animate: false }, gradButtons: false, gradBorder: false, gradBg: false }, 'pills'],
+    ['Neon', 'Cyber colours, matrix rain, moving grid', { preset: 'cyber', bg: '#05010d', card: '#0d0620', ink: '#f2f0ff', soft: '#c3b8ff', mute: '#6f63a8', line: '#22174a', accent: '#00f0ff',
+      font: 'Rajdhani', fontName: 'Orbitron', radius: 14, glass: true, effect: 'matrix', wallpaper: 'grid', grayscalePfp: false, grad: { a: '#ff00cc', b: '#333399', c: '', angle: 135, animate: true }, gradButtons: true, gradBorder: true, gradBg: false }, 'pills'],
+    ['Sakura', 'Soft pink with falling petals', { preset: 'sakura', bg: '#fff5f8', card: '#ffffff', ink: '#3a1a28', soft: '#6e4659', mute: '#b48ea0', line: '#fbdbe6', accent: '#ff7aa8',
+      font: 'Quicksand', fontName: 'Pacifico', radius: 30, glass: false, effect: 'sakura', wallpaper: 'gradient', grayscalePfp: false, grad: { a: '#ffd1dc', b: '#ff8fb1', c: '#c86bfa', angle: 135, animate: true }, gradButtons: true, gradBorder: false, gradBg: false }, 'pills'],
+    ['Blood moon', 'Deep red with rain', { preset: 'blood', bg: '#0d0405', card: '#170809', ink: '#ffe9ea', soft: '#d6a9ac', mute: '#8c5a5e', line: '#3a1518', accent: '#ff2e3c',
+      font: 'Oswald', fontName: 'Bebas Neue', radius: 10, glass: false, effect: 'rain', wallpaper: 'spotlight', grayscalePfp: true, grad: { a: '#3a0006', b: '#ff2e3c', c: '', angle: 135, animate: true }, gradButtons: false, gradBorder: true, gradBg: false }, 'icons'],
+    ['Deep sea', 'Midnight blue with bubbles and ripples', { preset: 'midnight', bg: '#070b14', card: '#0d1424', ink: '#e8eefc', soft: '#aeb9d6', mute: '#6b7899', line: '#1c2740', accent: '#7aa2ff',
+      font: 'Outfit', fontName: '', radius: 24, glass: true, effect: 'bubbles', wallpaper: 'waves', grayscalePfp: false, grad: { a: '#00c6ff', b: '#0072ff', c: '', angle: 135, animate: true }, gradButtons: true, gradBorder: false, gradBg: false }, 'chips'],
+    ['Arcade', 'Pixel fonts, sharp corners, stars', { preset: 'dark', bg: '#0a0a0a', card: '#121212', ink: '#f2f2f2', soft: '#c4c4c4', mute: '#7a7a7a', line: '#262626', accent: '#ffffff',
+      font: 'Silkscreen', fontName: 'Press Start 2P', radius: 0, glass: false, effect: 'stars', wallpaper: 'dots', grayscalePfp: false, grad: { a: '#ff4d4d', b: '#ffd93d', c: '#4dff88', angle: 90, animate: true }, gradButtons: false, gradBorder: true, gradBg: false }, 'big'],
+    ['Gold', 'Black and gold with fireflies', { preset: 'gold', bg: '#0c0a06', card: '#15120b', ink: '#fbf3df', soft: '#d9c79a', mute: '#8c7d55', line: '#2e2716', accent: '#f5c542',
+      font: 'Cormorant Garamond', fontName: 'DM Serif Display', radius: 18, glass: false, effect: 'fireflies', wallpaper: 'none', grayscalePfp: false, grad: { a: '#f7971e', b: '#ffd200', c: '', angle: 135, animate: true }, gradButtons: true, gradBorder: true, gradBg: false }, 'chips'],
+    ['Aurora', 'Glowing northern lights behind glass', { preset: 'nord', bg: '#0b1020', card: '#121a30', ink: '#eaf2ff', soft: '#b9c7e6', mute: '#7484a8', line: '#22304f', accent: '#00f5a0',
+      font: 'Sora', fontName: '', radius: 28, glass: true, effect: 'stars', wallpaper: 'aurora', grayscalePfp: false, grad: { a: '#00f5a0', b: '#00d9f5', c: '#7f5cff', angle: 135, animate: true }, gradButtons: true, gradBorder: false, gradBg: false }, 'pills'],
+    ['Paper', 'Warm paper and a classic serif', { preset: 'paper', bg: '#f4efe6', card: '#fbf8f2', ink: '#2b2621', soft: '#5a5148', mute: '#978b7d', line: '#e3d9c9', accent: '#8a5a2b',
+      font: 'Libre Baskerville', fontName: 'Playfair Display', radius: 14, glass: false, effect: 'none', wallpaper: 'none', grayscalePfp: true, grad: { a: '#0b0b0b', b: '#8a8a8a', c: '', angle: 135, animate: false }, gradButtons: false, gradBorder: false, gradBg: false }, 'chips'],
+    ['Terminal', 'Monospace and minimal', { preset: 'dark', bg: '#050805', card: '#0a100a', ink: '#d7ffd9', soft: '#9fd8a4', mute: '#5d8a62', line: '#1a2a1b', accent: '#4ade80',
+      font: 'JetBrains Mono', fontName: 'VT323', radius: 6, glass: false, effect: 'none', wallpaper: 'none', grayscalePfp: true, grad: { a: '#11998e', b: '#38ef7d', c: '', angle: 135, animate: true }, gradButtons: false, gradBorder: false, gradBg: false }, 'icons'],
+    ['Lavender', 'Pastel purple with hearts', { preset: 'lavender', bg: '#f7f3ff', card: '#ffffff', ink: '#24183d', soft: '#54487a', mute: '#9a8fbf', line: '#e6dcfb', accent: '#8b5cf6',
+      font: 'Nunito', fontName: 'Fredoka', radius: 30, glass: false, effect: 'hearts', wallpaper: 'none', grayscalePfp: false, grad: { a: '#e0c3fc', b: '#8ec5fc', c: '', angle: 135, animate: true }, gradButtons: true, gradBorder: false, gradBg: false }, 'pills']
+  ];
+  // settings a saved profile leaves alone: your lock code, guestbook, contact and view counter
+  var PROFILE_KEEP = ['profiles', 'lockHash', 'version', 'guestbook', 'contact', 'views'];
+  var undoCfg = null, undoName = '', keepLay = true;
+  function cloneCfg(o) { return JSON.parse(JSON.stringify(o)); }
+  function remember(label) { undoCfg = cloneCfg(Site.cfg); undoName = label; }
+  function snapProfile() { var c = cloneCfg(Site.cfg); PROFILE_KEEP.forEach(function (k) { delete c[k]; }); return c; }
   var PRESETS = {
     light: { bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b' },
     dark: { bg: '#0a0a0a', card: '#121212', ink: '#f2f2f2', soft: '#c4c4c4', mute: '#7a7a7a', line: '#262626', accent: '#ffffff' },
@@ -287,7 +320,7 @@
     ['phone', 'Phone'], ['email', 'Email'], ['website', 'Website'], ['link', 'Link'], ['custom', 'Custom icon']];
 
   var TABS = [
-    ['profile', 'Profile', 'fa-user'], ['style', 'Style', 'fa-palette'], ['fonts', 'Fonts', 'fa-font'], ['gradient', 'Gradients', 'fa-droplet'],
+    ['profile', 'Profile', 'fa-user'], ['presets', 'Presets', 'fa-layer-group'], ['style', 'Style', 'fa-palette'], ['fonts', 'Fonts', 'fa-font'], ['gradient', 'Gradients', 'fa-droplet'],
     ['background', 'Background', 'fa-mountain-sun'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
     ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['guestbook', 'Guestbook & contact', 'fa-feather-pointed'], ['settings', 'Settings', 'fa-gear']
   ];
@@ -580,6 +613,69 @@
           }, [], 'No stickers yet.')])
       ];
     },
+    presets: function () {
+      loadPreviews();
+      var grid = h('div', { class: 'ed-tpls' }, TEMPLATES.map(function (t) {
+        var th = t[2], face = '"' + (th.fontName || th.font) + '", Montserrat, sans-serif';
+        var bar = h('i', { class: 'ed-tpl-bar' }); bar.style.background = 'linear-gradient(90deg,' + [th.grad.a, th.grad.b, th.grad.c].filter(Boolean).join(',') + ')';
+        var name = h('b', { text: t[0] }); name.style.fontFamily = face;
+        var card = h('button', { type: 'button', class: 'ed-tpl' + (get('theme.preset') === th.preset && get('theme.font') === th.font ? ' on' : ''), title: t[1], onclick: function () {
+          remember('the look before ' + t[0]);
+          Object.keys(th).forEach(function (k) { Site.cfg.theme[k] = cloneCfg(th[k]); });
+          Site.cfg.socials.style = t[3];
+          if (!keep.checked) { Site.cfg.theme.layout = 'long'; Site.cfg.theme.media = 'stack'; Site.cfg.theme.flow = 'one'; }
+          changed(); draw(); status(t[0] + ' loaded. Publish to keep it, or press Undo.', 'warn');
+        } }, [name, h('small', { text: t[1] }), bar]);
+        card.style.background = th.bg; card.style.color = th.ink; card.style.borderColor = th.line;
+        card.querySelector('small').style.color = th.mute;
+        return card;
+      }));
+      var keep = h('input', { type: 'checkbox', onchange: function () { keepLay = keep.checked; } }); keep.checked = keepLay;
+      var keepRow = h('label', { class: 'ed-sw' }, [keep, h('i'), h('div', null, [h('b', { text: 'Keep my layout and scrolling' }),
+        h('small', { class: 'ed-h', text: 'Off: the look also switches to one long scroll with the video above the music.' })])]);
+      var undoRow = undoCfg ? h('div', { class: 'ed-row' }, [btn('Undo: go back to ' + undoName, function () {
+        Site.cfg = undoCfg; undoCfg = null; changed('music'); Site.reconnect(); draw(); status('back to how it was', 'ok');
+      })]) : null;
+
+      var list = get('profiles') || [];
+      var nameI = h('input', { type: 'text', maxlength: '40', placeholder: 'Name this profile, like Winter or Main' });
+      var saveMsg = h('small', { class: 'ed-h' });
+      function saveProfile() {
+        var n = nameI.value.trim(); if (!n) { saveMsg.textContent = 'Give it a name first.'; return; }
+        var all = (get('profiles') || []).filter(function (p) { return p.name.toLowerCase() !== n.toLowerCase(); });
+        all.unshift({ id: Date.now().toString(36), name: n, t: Date.now(), data: snapProfile() });
+        set('profiles', all.slice(0, 30)); changed();
+        if (token()) { publish(); saveMsg.textContent = 'Saved "' + n + '". Publishing so it\'s on every device.'; }
+        else saveMsg.textContent = 'Saved "' + n + '" on this device. Add your GitHub key in Settings and press Publish to keep it on every device.';
+        draw();
+      }
+      var rows = list.map(function (p, i) {
+        return h('div', { class: 'ed-prof' }, [
+          h('div', null, [h('b', { text: p.name }), h('small', { text: 'saved ' + new Date(p.t).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }) })]),
+          h('div', { class: 'ed-row' }, [
+            btn('Load', function () {
+              remember('the look before ' + p.name);
+              var next = Site.merge(Site.defaults, Site.migrate(cloneCfg(p.data)));
+              PROFILE_KEEP.forEach(function (k) { if (Site.cfg[k] !== undefined) next[k] = Site.cfg[k]; else delete next[k]; });
+              Site.cfg = next; changed('music'); Site.reconnect(); draw();
+              status('"' + p.name + '" loaded. Publish to show it to everyone, or press Undo.', 'warn');
+            }, 'primary'),
+            btn('Update', function () {
+              var all = (get('profiles') || []).slice(); all[i] = { id: p.id, name: p.name, t: Date.now(), data: snapProfile() };
+              set('profiles', all); changed(); if (token()) publish(); draw(); status('"' + p.name + '" now matches your current site', 'ok');
+            }),
+            btn('Delete', function () {
+              if (!confirm('Delete the profile "' + p.name + '"?')) return;
+              var all = (get('profiles') || []).slice(); all.splice(i, 1); set('profiles', all); changed(); if (token()) publish(); draw();
+            }, 'danger')])]);
+      });
+      return [
+        group('Ready-made looks', [note('Tap one to try it. It changes colours, fonts, effects, background and gradients. Your name, picture, socials, music and widgets stay.'), keepRow, grid, undoRow]),
+        group('Your saved profiles', [note('Save the whole site as it looks now, then load it again any time. Profiles are kept in your site, so they show on every device you edit from once published. Your lock code, guestbook, contact and view counter stay as they are when you load one.'),
+          field('Save what you have now', nameI), h('div', { class: 'ed-row' }, [btn('Save profile', saveProfile, 'primary')]), saveMsg]
+          .concat(rows.length ? rows : [note('No saved profiles yet.')]))
+      ];
+    },
     guestbook: function () {
       var G = window.Guestbook;
       if (!G) return [note('The guestbook is still loading. Try this tab again in a moment.')];
@@ -647,8 +743,28 @@
           hint: 'Each signature, with its contact, is emailed to the inbox this key belongs to. Get a free key at web3forms.com with alezztix@gmail.com, then paste it here and press Publish. The key is safe to be public: it can only send email to you.' })])
       ];
       if (server) {
+        var msgBox = h('div');
+        var loadMsgs = function () {
+          if (!token()) { msgBox.replaceChildren(note('Save your GitHub key in Settings to read messages here.')); return; }
+          msgBox.replaceChildren(note('Loading messages…'));
+          fetch(server + '/messages', { headers: { Authorization: 'Bearer ' + token() } }).then(function (r) { return r.json().then(function (j) { j._s = r.status; return j; }); })
+            .then(function (j) {
+              if (!j.ok) { msgBox.replaceChildren(note(j._s === 401 ? 'The server didn\'t accept your GitHub key. Check it in Settings.' : j._s === 404 ? 'Your guestbook server hasn\'t picked up the update yet. Try again in a few minutes.' : 'Couldn\'t read messages right now.')); return; }
+              var rows = (j.messages || []).map(function (m) {
+                return h('div', { class: 'ed-msg' }, [
+                  h('div', { class: 'ed-msg-h' }, [h('b', { text: String(m.name || '') }), h('span', { text: String(m.back || '') }), h('small', { text: G.fmtDate(m.t) })]),
+                  h('p', { text: String(m.text || '') }),
+                  h('div', { class: 'ed-row' }, [btn('Delete', function () {
+                    fetch(server + '/messages/' + m.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token() } })
+                      .then(function (r) { if (!r.ok) throw 0; status('message deleted', 'ok'); loadMsgs(); }).catch(function () { status('couldn\'t delete that one', 'bad'); });
+                  })])]);
+              });
+              msgBox.replaceChildren.apply(msgBox, rows.length ? rows : [note('No messages yet.')]);
+            }).catch(function () { msgBox.replaceChildren(note('Couldn\'t reach the guestbook server.')); });
+        };
+        out.push(group('Contact messages', [note('Every message from the contact form is kept here, even if its email never arrives.'), h('div', { class: 'ed-row' }, [btn('Refresh', loadMsgs)]), msgBox]));
         out.push(group('Signatures', [h('div', { class: 'ed-row' }, [btn('Refresh', loadAdmin)]), liveBox]));
-        loadAdmin();
+        if (!query) { loadAdmin(); loadMsgs(); }
       } else {
         out.push(group('Waiting for you (' + q.length + ')', [q.length ? null : note('Without a guestbook server, signatures come by email and wait here. Open the approve link from a signature email on this device, or paste it below.')]
           .concat(waiting).concat([field('Add from an email', paste), h('div', { class: 'ed-row' }, [btn('Add', function () {
@@ -822,7 +938,7 @@
   }
 
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=10' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=11' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     ind = h('span', { class: 'ed-ind' });

@@ -152,3 +152,21 @@
 .ed-gbe .gb-sig path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .ed-gbm { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ed-gbm span { flex: 1; min-width: 120px; font-size: 12px; color: var(--soft); overflow-wrap: anywhere; }
+
+/* presets and saved profiles */
+.ed-tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ed-tpl { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 86px; padding: 12px 12px 16px; border-radius: 14px; border: 1px solid;
+  text-align: left; cursor: pointer; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.ed-tpl:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.ed-tpl.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ed-tpl b { font-size: 15px; line-height: 1.2; }
+.ed-tpl small { font: 500 10.5px var(--font), Montserrat, sans-serif; line-height: 1.35; }
+.ed-tpl-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; }
+.ed-prof { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ed-prof > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ed-prof small { color: var(--mute); font-size: 11px; }
+.ed-msg { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ed-msg-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 12px; }
+.ed-msg-h span { color: var(--soft); overflow-wrap: anywhere; }
+.ed-msg-h small { margin-left: auto; color: var(--mute); font-size: 11px; }
+.ed-msg p { margin: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }

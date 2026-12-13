@@ -27,7 +27,8 @@
   var BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'pussy', 'penis', 'vagina', 'porn', 'nude', 'nudes', 'sex', 'sexy', 'boob', 'tits', 'titty',
     'whore', 'slut', 'rape', 'rapist', 'nigger', 'nigga', 'faggot', 'fag', 'retard', 'tranny', 'kike', 'spic', 'chink', 'wetback', 'coon', 'dyke',
     'kys', 'killyourself', 'hitler', 'nazi', 'cum', 'jizz', 'anal', 'asshole', 'bastard', 'wank', 'twat', 'onlyfans', 'horny', 'milf', 'hentai', 'pedo', 'molest'];
-  var LONG = BAD.filter(function (w) { return w.length >= 5 || /nig|fag|kike|kys|rape|pedo/.test(w); });
+  // words also caught when hidden inside other letters; only ones that never sit inside ordinary words
+  var LONG = ['nigger', 'nigga', 'faggot', 'killyourself', 'onlyfans', 'hentai', 'molest', 'rapist', 'tranny', 'wetback'];
   function squash(s) {
     return String(s || '').toLowerCase().replace(/[0@4]/g, function (c) { return c === '0' ? 'o' : 'a'; }).replace(/[1!|]/g, 'i').replace(/3/g, 'e')
       .replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
@@ -35,7 +36,7 @@
   function rude(s) {
     var t = squash(s), words = t.split(/[^a-z]+/), joined = t.replace(/[^a-z]/g, '');
     if (words.some(function (w) { return w && BAD.indexOf(w) >= 0; })) return true;
-    if (words.some(function (w) { return BAD.some(function (b) { return b.length >= 4 && w.indexOf(b) === 0 && w.length <= b.length + 3; }); })) return true;
+    if (words.some(function (w) { return BAD.some(function (b) { return w === b + 's' || w === b + 'es' || (b.length >= 5 && w.indexOf(b) === 0 && w.length <= b.length + 3); }); })) return true;
     return LONG.some(function (b) { return joined.indexOf(b) >= 0; });
   }
   function hasLink(s) { return /(https?:\/\/|www\.|\.(com|net|xyz|ru|io|gg|ly)\b)/i.test(s); }
@@ -281,7 +282,7 @@
     if (openedFrom && openedFrom.focus) try { openedFrom.focus(); } catch (e) {}
   }
 
-  /* ---------- contact: a short message emailed to the owner ---------- */
+  /* ---------- contact: a short message saved for the owner and emailed to them ---------- */
   function ccfg() { return (Site.cfg && Site.cfg.contact) || {}; }
   var cbox, cmsg, cSending = false, cFrom = null;
   function csay(t, kind) { cmsg.textContent = t; cmsg.className = 'gb-msg ' + (kind || ''); }
@@ -291,11 +292,10 @@
     var back = h('input', { type: 'text', maxlength: '80', autocomplete: 'off', placeholder: 'Email, Discord, Instagram…' });
     var body = h('textarea', { maxlength: '1000', rows: '5', placeholder: 'What do you want to say?' });
     var count = h('span', { class: 'gb-c', text: '0/1000' });
-    var hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', class: 'gb-hp', 'aria-hidden': 'true' });
-    cmsg = h('small', { class: 'gb-msg' });
-    var go = h('button', { type: 'submit', class: 'gb-post', disabled: true, text: 'send' });
-    function ready() { go.disabled = cSending || !nameI.value.trim() || back.value.trim().length < 3 || body.value.trim().length < 2; }
-    [nameI, back, body].forEach(function (x) { x.addEventListener('input', ready); });
+    // a box people never see; only bots fill it. Its name is one browsers won't autofill.
+    var hp = h('input', { type: 'text', name: 'ct_' + Math.random().toString(36).slice(2, 8), tabindex: '-1', autocomplete: 'off', class: 'gb-hp', 'aria-hidden': 'true' });
+    cmsg = h('small', { class: 'gb-msg', 'aria-live': 'polite' });
+    var go = h('button', { type: 'submit', class: 'gb-post', text: 'send' });
     body.addEventListener('input', function () { count.textContent = body.value.length + '/1000'; });
     var f = h('form', { class: 'gb-form open ct-form', novalidate: true }, [
       h('label', { class: 'gb-f' }, [h('span', null, ['name']), nameI]),
@@ -303,12 +303,16 @@
       h('label', { class: 'gb-f' }, [h('span', null, ['message', count]), body]),
       hp, h('div', { class: 'gb-ff' }, [cmsg, go])]);
     f.addEventListener('submit', function (ev) {
-      ev.preventDefault(); if (go.disabled) return;
-      csend(nameI.value.trim(), back.value.trim(), body.value.trim(), hp.value, function (ok) {
+      ev.preventDefault(); if (cSending) return;
+      var n = nameI.value.trim(), r = back.value.trim(), t = body.value.trim();
+      if (!n) { csay('Add your name first.', 'bad'); return nameI.focus(); }
+      if (r.length < 3) { csay('Add how Codax can reply to you.', 'bad'); return back.focus(); }
+      if (t.length < 2) { csay('Write a message first.', 'bad'); return body.focus(); }
+      go.disabled = true;
+      csend(n, r, t, hp.value, function (ok) {
         if (ok) { nameI.value = ''; back.value = ''; body.value = ''; count.textContent = '0/1000'; }
-        ready();
+        go.disabled = false;
       });
-      ready();
     });
     var head = h('div', { class: 'gb-h' }, [
       h('div', null, [h('h2', { id: 'ctTitle' }), h('p', { id: 'ctIntro' })]),
@@ -319,27 +323,35 @@
     document.body.appendChild(cbox);
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && cbox.classList.contains('open')) cclose(); });
   }
-  function csend(name, back, text, honey, done) {
-    if (honey) { csay('Sent! Thanks for reaching out.', 'ok'); return done(true); }
-    if (rude(name) || rude(back) || rude(text)) { csay('Please keep it friendly. Try different words.', 'bad'); return done(false); }
-    if (hasLink(name) || hasLink(text)) { csay('Links can\'t go in your name or message.', 'bad'); return done(false); }
-    var last = 0; try { last = +localStorage.getItem('vlox.ctsent') || 0; } catch (e) {}
-    if (Date.now() - last < 12e4) { csay('You sent one a moment ago. Try again in a couple of minutes.', 'ok'); return done(false); }
-    var key = emailKey();
-    if (!key) { csay('Messages aren\'t open right now.', 'bad'); return done(false); }
+  function cmail(name, back, text) {
+    var key = emailKey(); if (!key) return Promise.resolve({ ok: false, why: 'no key' });
     var body = { access_key: key, subject: 'New message from ' + name, from_name: 'Contact on ' + location.hostname,
       name: name, 'reply to': back, message: text, sent: new Date().toUTCString(), botcheck: '' };
     if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(back)) body.replyto = back;
+    return post('https://api.web3forms.com/submit', body, 20000).then(function (j) {
+      return { ok: j.success === true || j.success === 'true', why: j.message || ('status ' + j._status) };
+    }, function (er) { return { ok: false, why: er && er.name === 'AbortError' ? 'timed out' : 'blocked or offline' }; });
+  }
+  function csend(name, back, text, honey, done) {
+    if (honey) { csay('Sent! Codax will get back to you.', 'ok'); return done(true); }
+    if (rude(name) || rude(back) || rude(text)) { csay('Please keep it friendly. Try different words.', 'bad'); return done(false); }
+    if (hasLink(name) || /(https?:\/\/|www\.)/i.test(text)) { csay('Links can\'t go in your name or message.', 'bad'); return done(false); }
+    var server = api(), key = emailKey();
+    if (!server && !key) { csay('Messages aren\'t open right now.', 'bad'); return done(false); }
     cSending = true; csay('Sending…');
-    post('https://api.web3forms.com/submit', body, 20000).then(function (j) {
-      cSending = false;
-      if (j.success === true || j.success === 'true') {
-        try { localStorage.setItem('vlox.ctsent', String(Date.now())); } catch (e) {}
-        csay('Sent! Codax will get back to you.', 'ok'); done(true);
-      } else { csay('That didn\'t send. Please try again.', 'bad'); done(false); }
-    }, function (er) {
-      cSending = false;
-      csay(er && er.name === 'AbortError' ? 'That\'s taking a while. Please try again in a minute.' : 'That didn\'t send. Check your connection and try again.', 'bad'); done(false);
+    function finish(ok, text, kind) { cSending = false; csay(text, kind || (ok ? 'ok' : 'bad')); done(ok); }
+    // saved on the guestbook server first, so a message is never lost even if the email doesn't arrive
+    var saved = server ? post(server + '/contact', { name: name, back: back, text: text, hp: '' }).then(function (j) { return j; },
+      function (er) { return { ok: false, offline: true, error: er && er.name === 'AbortError' ? 'timed out' : 'offline' }; }) : Promise.resolve(null);
+    saved.then(function (j) {
+      if (j && !j.ok && !j.offline && j._status && j._status < 500) return finish(false, j.error || 'That didn\'t send. Please try again.');
+      return cmail(name, back, text).then(function (m) {
+        if ((j && j.ok) || m.ok) return finish(true, 'Sent! Codax will get back to you.');
+        if (window.console) console.warn('contact: server', j, 'email', m);
+        finish(false, m.why === 'blocked or offline'
+          ? 'That didn\'t send. Your connection or an ad blocker may be stopping it. Try again, or turn the blocker off here.'
+          : 'That didn\'t send (' + m.why + '). Please try again in a minute.');
+      });
     });
   }
   function copen() {
