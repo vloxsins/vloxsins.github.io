@@ -37,9 +37,14 @@
     /* section 1 */
     .hero { display: flex; flex-direction: column; align-items: center; gap: 46px; width: 100%; }
     .banner { width: min(620px, 100%); aspect-ratio: 620 / 260; overflow: hidden; border-radius: 4px; background: #eee; }
-    .banner video { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.15) brightness(1.05);
-      transition: filter .6s ease; }
-    .banner:hover video { filter: none; }
+    .banner { position: relative; }
+    .art { position: absolute; inset: 0; background: url("assets/avatar.png") center 38% / cover no-repeat;
+      filter: grayscale(1) contrast(1.3) brightness(1.08); animation: drift 18s ease-in-out infinite alternate; }
+    .banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1.7px) 0 0 / 4px 4px; mix-blend-mode: screen; }
+    .banner::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      box-shadow: inset 0 0 60px 18px #fff; }
+    @keyframes drift { from { transform: scale(1.04) translateX(-1.5%); } to { transform: scale(1.12) translateX(1.5%); } }
     .logo { font-size: clamp(48px, 9vw, 76px); font-weight: 700; letter-spacing: -.02em; line-height: 1; min-height: 1em; white-space: nowrap; }
     .logo .cur { font-weight: 400; animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
@@ -97,7 +102,7 @@
       #info { place-items: start center; overflow-y: auto; }
       .dots { right: 8px; }
     }
-    @media (prefers-reduced-motion: reduce) { .snap { scroll-behavior: auto; } .down i { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .snap { scroll-behavior: auto; } .down i { animation: none; } .art { animation-duration: 40s; } }
   </style>
 </head>
 <body>
@@ -111,7 +116,7 @@
   <main class="snap" id="snap">
     <section id="top">
       <div class="hero">
-        <div class="banner"><video id="bv" autoplay muted loop playsinline preload="auto" poster="assets/bg-poster.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video></div>
+        <div class="banner" aria-hidden="true"><div class="art"></div></div>
         <div class="logo" aria-label="vloxsin"><span id="type"></span><span class="cur" aria-hidden="true">_</span></div>
       </div>
       <button class="down" type="button" data-go="info" aria-label="Scroll down"><i class="fa-solid fa-chevron-down"></i>scroll for information</button>
@@ -206,7 +211,6 @@
     enter.addEventListener('click', function () {
       if (started) return; started = true;
       enter.classList.add('gone');
-      document.getElementById('bv').play().catch(function () {});
       if (a.readyState > 0) a.play().catch(function () {});
       type();
     });
