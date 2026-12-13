@@ -199,5 +199,16 @@
     "count": "daily",
     "keep": false,
     "size": 13
+  },
+  "guestbook": {
+    "show": true,
+    "place": "corner",
+    "label": "guestbook",
+    "title": "Guestbook",
+    "intro": "Sign with your name and a drawn signature.",
+    "api": "",
+    "key": "523d9c4d-476a-455c-80dd-ad41aa1564cd",
+    "keep": false,
+    "entries": []
   }
 }
