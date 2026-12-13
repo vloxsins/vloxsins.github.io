@@ -132,7 +132,7 @@
     noteI.addEventListener('input', function () { count.textContent = noteI.value.length + '/120'; });
     form = h('form', { class: 'gb-form', novalidate: true }, [
       h('div', { class: 'gb-fh' }, [h('b', { text: 'Sign the book' }),
-        h('button', { type: 'button', class: 'gb-x', title: 'Close the form', onclick: function () { form.classList.remove('open'); } }, [h('i', { class: 'fa-solid fa-xmark' })])]),
+        h('button', { type: 'button', class: 'gb-x', title: 'Close the form', 'aria-label': 'Close the form', onclick: function () { form.classList.remove('open'); } }, [h('i', { class: 'fa-solid fa-xmark' })])]),
       h('div', { class: 'gb-padw' }, [c, h('span', { class: 'gb-ph', text: 'draw your signature here' }),
         h('button', { type: 'button', class: 'gb-clear', onclick: function () { sig = []; paint(); ready(); } }, ['clear'])]),
       h('label', { class: 'gb-f' }, [h('span', null, ['contact ', h('em', { text: '(only Codax sees this)' })]), contact]),
@@ -159,7 +159,7 @@
       h('div', null, [h('h2', { id: 'gbTitle' }), h('p', { id: 'gbIntro' })]),
       h('div', { class: 'gb-hb' }, [
         h('button', { type: 'button', class: 'gb-sign', onclick: function () { form.classList.add('open'); requestAnimationFrame(size); } }, ['sign the book']),
-        h('button', { type: 'button', class: 'gb-x', title: 'Close', onclick: close }, [h('i', { class: 'fa-solid fa-xmark' })])])
+        h('button', { type: 'button', class: 'gb-x', title: 'Close', 'aria-label': 'Close', onclick: close }, [h('i', { class: 'fa-solid fa-xmark' })])])
     ]);
     box = h('div', { class: 'gb', id: 'gb', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gbTitle' }, [
       h('div', { class: 'gb-box', 'data-lenis-prevent': '' }, [head, form, list])]);
@@ -205,10 +205,12 @@
       'to approve': 'Open this link on the device you edit from, unlock the editor, then press Approve and Publish: ' + link };
     if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(contact)) body._replyto = contact;
     sending = true; say('Sending…');
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
     fetch('https://formsubmit.co/ajax/' + to.replace(/[^a-zA-Z0-9@._+-]/g, ''), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
+      method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
     }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
-      sending = false;
+      clearTimeout(timer); sending = false;
       var ok = j && (j.success === true || j.success === 'true');
       if (ok) {
         try { localStorage.setItem('vlox.gbsent', String(Date.now())); } catch (er) {}
@@ -216,7 +218,12 @@
       } else if (j && /activ/i.test(j.message || '')) {
         say('The guestbook is still being switched on. Please try again later.', 'bad'); done(false);
       } else { say('That didn\'t send. Please try again.', 'bad'); done(false); }
-    }, function () { sending = false; say('That didn\'t send. Check your connection and try again.', 'bad'); done(false); });
+    }, function (er) {
+      clearTimeout(timer); sending = false;
+      if (er && er.name === 'AbortError') say('That\'s taking a while. Please try again in a minute.', 'bad');
+      else say('That didn\'t send. Check your connection and try again.', 'bad');
+      done(false);
+    });
   }
   function fill() {
     var g = cfg();
