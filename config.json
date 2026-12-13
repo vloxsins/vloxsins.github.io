@@ -29,7 +29,8 @@
     "bgBlur": 0,
     "glass": false,
     "effect": "none",
-    "dots": true
+    "dots": true,
+    "layout": "panel"
   },
   "hero": {
     "show": true,
@@ -39,8 +40,8 @@
       "fear.moe.page"
     ],
     "cue": "scroll for information",
-    "bannerLock": false,
-    "bannerUrl": "assets/u/mxlx8s3t-img-4563.jpg",
+    "bannerLock": true,
+    "bannerUrl": "assets/u/mxly0t0o-img-4563.jpg",
     "halftone": true
   },
   "profile": {
