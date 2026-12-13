@@ -3,70 +3,265 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a0d">
-  <meta name="description" content="A little corner of the internet belonging to fear.">
-  <title>fear — about me</title>
+  <meta name="theme-color" content="#120a06">
+  <title>@Vloxsin</title>
+  <meta name="description" content="Vloxsin: If I die unknown and a virgin atleast I tried">
+  <meta property="og:title" content="@Vloxsin">
+  <meta property="og:description" content="If I die unknown and a virgin atleast I tried">
+  <meta property="og:image" content="assets/avatar.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    :root { color-scheme: dark; --bg:#090a0d; --text:#f1f0ed; --muted:#96969d; --line:#292a31; --accent:#c9a8ff; }
-    * { box-sizing:border-box }
-    html { scroll-behavior:smooth }
-    body { margin:0; background:radial-gradient(ellipse at 50% 20%, #1b1822 0, var(--bg) 48rem); color:var(--text); font:16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    a { color:inherit; text-decoration:none }
-    a:hover { color:var(--accent) }
-    .wrap { width:min(100% - 40px, 760px); margin:auto }
-    header { min-height:100svh; display:grid; place-items:center; text-align:center; position:relative; padding:72px 0 110px }
-    .orbit { width:112px; height:112px; border:1px solid #ffffff28; border-radius:50%; display:grid; place-items:center; margin:0 auto 27px; background:linear-gradient(145deg,#292432,#111116); box-shadow:0 0 80px #b783ff18; color:#e3d3ff; font-size:35px; }
-    .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.22em; text-transform:uppercase }
-    h1 { margin:6px 0 0; font-size:clamp(48px, 10vw, 88px); line-height:1; letter-spacing:-.065em; font-weight:650 }
-    .tagline { margin:18px 0 7px; color:#d3c0f2; font-size:18px }
-    .place { color:var(--muted); font-size:14px }
-    .links { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:27px }
-    .links a { border:1px solid var(--line); padding:8px 15px; border-radius:99px; font-size:13px; transition:.2s }
-    .links a:hover { border-color:var(--accent); transform:translateY(-2px) }
-    .scroll { position:absolute; bottom:28px; color:var(--muted); font-size:11px; letter-spacing:.16em; text-transform:uppercase }
-    .scroll::after { content:""; display:block; height:24px; width:1px; margin:10px auto 0; background:linear-gradient(var(--accent),transparent) }
-    main { padding:15px 0 90px }
-    section { border-top:1px solid var(--line); padding:32px 0 }
-    h2 { margin:0 0 12px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); font-weight:550 }
-    p { margin:0; color:#d0cfd4; max-width:650px }
-    .chips { display:flex; gap:9px; flex-wrap:wrap; margin-top:17px }
-    .chips span { border:1px solid var(--line); border-radius:99px; padding:5px 12px; color:#c8c5ce; font-size:13px }
-    footer { border-top:1px solid var(--line); padding:20px 0 36px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:12px }
-    @media (max-width:500px) { .wrap{width:min(100% - 32px,760px)} header{min-height:92svh} footer{flex-direction:column} }
-    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{transition:none!important} }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff; background: #120a06; overflow: hidden;
+      display: grid; place-items: center; min-height: 100svh;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* background video, slightly bigger than the screen so it can drift with the mouse */
+    .bg { position: fixed; inset: -3%; z-index: 0; width: 106%; height: 106%; object-fit: cover;
+      transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -16px), 0); transition: transform .2s linear; }
+    .shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.42) 85%); }
+
+    /* falling snow */
+    .snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+    .snow span { position: absolute; top: -24px; color: #fff; opacity: .9; animation: fall linear infinite;
+      text-shadow: 0 0 6px rgba(255,255,255,.8); will-change: transform; }
+    @keyframes fall { to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(240deg); } }
+
+    /* click to enter */
+    .enter { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; cursor: pointer;
+      background: rgba(0,0,0,.35); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      font-size: 22px; font-weight: 500; letter-spacing: .01em; transition: opacity .8s ease, visibility .8s; }
+    .enter span { animation: breathe 2.4s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: .55; } }
+    .enter.gone { opacity: 0; visibility: hidden; }
+
+    /* volume button, top left like guns.lol */
+    .vol { position: fixed; top: 16px; left: 16px; z-index: 10; width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 18px; color: #fff; cursor: pointer;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      opacity: 0; transition: opacity .6s ease .4s, background .2s; }
+    .vol:hover { background: rgba(255,255,255,.16); }
+    body.in .vol { opacity: 1; }
+    .vol[hidden] { display: none; }
+
+    /* the profile: no box, floating over the video, tilting gently in 3D */
+    .stage { position: relative; z-index: 5; perspective: 1100px; width: min(100% - 32px, 560px); }
+    .profile { text-align: center; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1);
+      opacity: 0; translate: 0 18px; }
+    body.in .profile { opacity: 1; translate: 0 0; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .9s ease .15s, translate .9s cubic-bezier(.2,.8,.2,1) .15s; }
+    .avatar { width: 120px; height: 120px; border-radius: 50%; display: block; margin: 0 auto 6px; object-fit: cover;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translateZ(40px); }
+    h1 { margin: 0; font-size: 40px; font-weight: 600; line-height: 1.2; min-height: 1.2em; letter-spacing: -.01em;
+      text-shadow: 0 0 12px rgba(255,255,255,.75), 0 0 28px rgba(255,255,255,.35); transform: translateZ(30px); }
+    h1 .caret { display: inline-block; width: 2px; height: .9em; margin-left: 3px; vertical-align: -2px; background: #fff;
+      box-shadow: 0 0 8px #fff; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .bio { margin: 6px 0 0; font-size: 17px; font-weight: 500; text-shadow: 0 1px 8px rgba(0,0,0,.6); transform: translateZ(22px); }
+    .loc { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; opacity: .9;
+      text-shadow: 0 1px 8px rgba(0,0,0,.6); transform: translateZ(18px); }
+    .loc i { font-size: 12px; }
+
+    /* discord card */
+    .discord { display: flex; align-items: center; gap: 14px; text-align: left; width: min(100%, 370px); margin: 24px auto 0;
+      padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 12px 34px rgba(0,0,0,.28);
+      transform: translateZ(26px); transition: background .2s; }
+    .discord:hover { background: rgba(255,255,255,.12); }
+    .dav { position: relative; flex: none; width: 64px; height: 64px; }
+    .dav img { width: 64px; height: 64px; border-radius: 50%; display: block; object-fit: cover; }
+    .dav i { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; border-radius: 50%;
+      background: #f23f43; border: 3px solid rgba(40,24,18,.95); }
+    .dav i::after { content: ""; position: absolute; left: 2px; right: 2px; top: 4px; height: 4px; border-radius: 2px; background: rgba(40,24,18,.95); }
+    .dname { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 17px; font-weight: 600; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      background: rgba(255,255,255,.1); color: #e7e7e7; }
+    .badges { display: inline-flex; gap: 4px; }
+    .badges svg { width: 18px; height: 18px; display: block; }
+    .dsub { margin-top: 3px; font-size: 13px; opacity: .78; }
+    .dsub b { font-weight: 600; opacity: 1; }
+
+    /* socials with the white glow */
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; margin-top: 22px; transform: translateZ(34px); }
+    .links a { width: 40px; height: 40px; display: grid; place-items: center; font-size: 29px;
+      filter: drop-shadow(0 0 5px rgba(255,255,255,.85)); transition: transform .18s ease, filter .18s ease; }
+    .links a:hover { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 10px #fff); }
+    .links svg { width: 28px; height: 28px; fill: #fff; }
+
+    /* tooltips, like the hover labels on guns.lol */
+    [data-tip] { position: relative; }
+    [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 4px;
+      white-space: nowrap; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #fff;
+      background: rgba(15,10,8,.88); border: 1px solid rgba(255,255,255,.12); pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; filter: none; }
+    [data-tip]:hover::after { opacity: 1; translate: -50% 0; }
+
+    /* music player, shown only when assets/song.mp3 exists */
+    .player { display: flex; align-items: center; gap: 14px; width: min(100%, 520px); margin: 26px auto 0; padding: 10px 14px;
+      border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-align: left; transform: translateZ(20px); }
+    .player[hidden] { display: none; }
+    .cover { flex: none; width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.12); }
+    .track { flex: 1; }
+    .track b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .bar { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
+    .line { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); cursor: pointer; position: relative; }
+    .line i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
+    .ctrl { display: flex; gap: 12px; font-size: 16px; }
+    .ctrl button { background: none; border: 0; color: #fff; cursor: pointer; padding: 2px; font-size: 16px; }
+
+    .views { position: fixed; left: 50%; bottom: 18px; z-index: 6; translate: -50% 0; display: inline-flex; align-items: center; gap: 7px;
+      font-size: 13px; opacity: 0; transition: opacity .8s ease .6s; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+    body.in .views { opacity: .85; }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 32px; } .bio { font-size: 15px; } .avatar { width: 104px; height: 104px; }
+      .links a { font-size: 25px; width: 34px; height: 34px; } .links svg { width: 24px; height: 24px; }
+      .discord { padding: 10px 12px; } .dav, .dav img { width: 54px; height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .snow span { animation-duration: 18s !important; } }
   </style>
 </head>
 <body>
-  <header class="wrap">
-    <div>
-      <!-- Replace the star with your initials or a small emoji. -->
-      <div class="orbit" aria-hidden="true">✦</div>
-      <div class="eyebrow">a little corner of the internet</div>
-      <h1>fear</h1>
-      <p class="tagline">making things, finding wonder</p>
-      
-    </div>
-    <a class="scroll" href="#about">scroll to explore</a>
-  </header>
-  <main class="wrap">
-    <section id="about">
-      <h2>About</h2>
-      <p>Welcome to my corner of the internet. I am putting this space together to share a little about myself and the things I make. More soon.</p>
-    </section>
-    <section>
-      <h2>Things I like</h2>
-      <p>I will add some of my favorite things here soon.</p>
-      
-    </section>
-    <section>
-      <h2>Currently</h2>
-      <p>Working on this page and deciding what to share next.</p>
-    </section>
-  </main>
-  <footer class="wrap"><span>Made with care by fear</span><span>© <span id="year"></span></span></footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <video class="bg" id="bg" autoplay muted loop playsinline preload="auto" poster="assets/bg-poster.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <div class="enter" id="enter" role="button" tabindex="0" aria-label="Enter"><span>click to enter...</span></div>
+  <button class="vol" id="vol" type="button" aria-label="Mute" hidden><i class="fa-solid fa-volume-high"></i></button>
+
+  <div class="stage">
+    <main class="profile" id="profile">
+      <img class="avatar" src="assets/avatar.png" alt="Vloxsin's avatar">
+      <h1><span id="name"></span><span class="caret" aria-hidden="true"></span></h1>
+      <p class="bio">If I die unknown and a virgin atleast I tried</p>
+      <div class="loc" data-tip="Location"><i class="fa-solid fa-location-dot"></i>Earth</div>
+
+      <a class="discord" href="https://discord.com/users/caulculas" target="_blank" rel="noopener">
+        <div class="dav"><img src="assets/discord.png" alt="caulculas on Discord"><i title="Do Not Disturb"></i></div>
+        <div>
+          <div class="dname">caulculas
+            <span class="tag" data-tip="Server tag"><i class="fa-solid fa-skull" style="font-size:11px"></i>xd</span>
+            <span class="badges">
+              <span data-tip="HypeSquad Bravery"><svg viewBox="0 0 24 24" aria-label="HypeSquad Bravery"><path fill="#9c84ef" d="M3 3h18v11.5L12 21 3 14.5z"/><path fill="#fff" d="M7 7.5l5 4 5-4v3.2l-5 4.3-5-4.3z"/></svg></span>
+              <span data-tip="Discord Nitro"><svg viewBox="0 0 24 24" aria-label="Discord Nitro"><circle cx="14" cy="12" r="7.5" fill="#d6e1f5"/><circle cx="14" cy="12" r="4" fill="#5865f2"/><path fill="#5865f2" d="M1.5 8h5v1.6h-5zM.5 11.2h5v1.6h-5zM1.5 14.4h5V16h-5z"/></svg></span>
+            </span>
+          </div>
+          <div class="dsub"><b>Roblox</b> player, clips on Medal</div>
+        </div>
+      </a>
+
+      <nav class="links" aria-label="Socials">
+        <a href="https://discord.com/users/caulculas" target="_blank" rel="noopener" data-tip="Discord" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+        <a href="https://tiktok.com/@mcswight" target="_blank" rel="noopener" data-tip="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://www.roblox.com/users/2040874596/profile" target="_blank" rel="noopener" data-tip="Roblox" aria-label="Roblox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 1 1 18.8 18.8 23 23 5.2 5.2 1Zm8.4 13.9-4.5-1.1 1.1-4.5 4.5 1.1-1.1 4.5Z"/></svg></a>
+        <a href="https://youtube.com/@SAMIRUL_OFFICIAL10" target="_blank" rel="noopener" data-tip="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://open.spotify.com/user/316na3h7pnm6vtsso3ybllq37t6u" target="_blank" rel="noopener" data-tip="Spotify" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+        <a href="https://snapchat.com/add/n4rph" target="_blank" rel="noopener" data-tip="Snapchat" aria-label="Snapchat"><i class="fa-brands fa-snapchat"></i></a>
+        <a href="https://youtube.com/@AUP_011" target="_blank" rel="noopener" data-tip="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      </nav>
+
+      <div class="player" id="player" hidden>
+        <div class="cover"><i class="fa-solid fa-music"></i></div>
+        <div class="track">
+          <b id="song-title">Entropy</b>
+          <div class="bar"><span id="cur">0:00</span><div class="line" id="line"><i id="prog"></i></div><span id="dur">0:00</span></div>
+        </div>
+        <div class="ctrl">
+          <button type="button" id="back" aria-label="Restart"><i class="fa-solid fa-backward-step"></i></button>
+          <button type="button" id="pp" aria-label="Pause"><i class="fa-solid fa-pause"></i></button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="views" aria-hidden="true"><i class="fa-regular fa-eye"></i><span>@vloxsin</span></div>
+
+  <script>
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var G = reduce ? 0.6 : 1;
+
+    // snow
+    var snow = document.getElementById('snow');
+    for (var n = 0; n < 45; n++) {
+      var s = document.createElement('span');
+      s.textContent = '❅';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (7 + Math.random() * 10) + 'px';
+      s.style.opacity = (.45 + Math.random() * .5).toFixed(2);
+      s.style.animationDuration = ((7 + Math.random() * 9) / G).toFixed(1) + 's';
+      s.style.animationDelay = (-Math.random() * 16) + 's';
+      s.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      snow.appendChild(s);
+    }
+
+    // typewriter name and tab title, like guns.lol
+    var name = 'Vloxsin', el = document.getElementById('name');
+    function typeLoop() {
+      var i = 0, dir = 1;
+      (function step() {
+        i += dir;
+        el.textContent = name.slice(0, i);
+        document.title = '@' + (name.slice(0, i) || '​');
+        if (i >= name.length) { dir = -1; return setTimeout(step, 3200); }
+        if (i <= 0) { dir = 1; return setTimeout(step, 600); }
+        setTimeout(step, dir > 0 ? 150 : 70);
+      })();
+    }
+
+    // music: plays assets/song.mp3 if it is there, at a gentle volume
+    var audio = new Audio('assets/song.mp3');
+    audio.loop = true; audio.volume = 0.25; audio.preload = 'auto';
+    var hasSong = false, player = document.getElementById('player'), vol = document.getElementById('vol');
+    var pp = document.getElementById('pp'), prog = document.getElementById('prog'), cur = document.getElementById('cur'), dur = document.getElementById('dur');
+    function fmt(t) { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + ('0' + t % 60).slice(-2); }
+    audio.addEventListener('loadedmetadata', function () { hasSong = true; player.hidden = false; vol.hidden = false; dur.textContent = fmt(audio.duration); });
+    audio.addEventListener('timeupdate', function () { cur.textContent = fmt(audio.currentTime); prog.style.width = (audio.currentTime / (audio.duration || 1) * 100) + '%'; });
+    function setPP() { pp.innerHTML = audio.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>'; pp.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); }
+    audio.addEventListener('play', setPP); audio.addEventListener('pause', setPP);
+    pp.addEventListener('click', function () { audio.paused ? audio.play() : audio.pause(); });
+    document.getElementById('back').addEventListener('click', function () { audio.currentTime = 0; });
+    document.getElementById('line').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * (audio.duration || 0); });
+    vol.addEventListener('click', function () {
+      audio.muted = !audio.muted;
+      vol.innerHTML = audio.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+      vol.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+    });
+
+    // enter
+    var enter = document.getElementById('enter'), entered = false;
+    function go() {
+      if (entered) return; entered = true;
+      enter.classList.add('gone'); document.body.classList.add('in');
+      document.getElementById('bg').play().catch(function () {});
+      if (hasSong || audio.readyState > 0) audio.play().catch(function () {});
+      typeLoop();
+    }
+    enter.addEventListener('click', go);
+    enter.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+
+    // depth: the background drifts and the profile tilts towards the mouse
+    var root = document.documentElement, profile = document.getElementById('profile');
+    var tx = 0, ty = 0, x = 0, y = 0;
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5;
+    }, { passive: true });
+    (function frame() {
+      x += (tx - x) * .08; y += (ty - y) * .08;
+      root.style.setProperty('--mx', x.toFixed(4)); root.style.setProperty('--my', y.toFixed(4));
+      profile.style.transform = 'rotateX(' + (-y * 10 * G).toFixed(2) + 'deg) rotateY(' + (x * 12 * G).toFixed(2) + 'deg)';
+      requestAnimationFrame(frame);
+    })();
+  })();
+  </script>
 </body>
 </html>
-
-
-
