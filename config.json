@@ -144,7 +144,7 @@
     "autoplay": true,
     "volume": 0.3,
     "shuffle": false,
-    "embedBar": "hide",
+    "embedBar": "auto",
     "queue": [
       {
         "url": "https://open.spotify.com/album/4BHrkOnaTMabgNf5pZkpEO?si=wzE-mBICTs6TpRdELd2prQ",
