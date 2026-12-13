@@ -615,12 +615,14 @@
     try { last = +localStorage.getItem(mark) || 0; } catch (e) {}
     var own = false; try { own = !!localStorage.getItem('vlox.gh'); } catch (e) {}   // the device he edits from doesn't count itself
     var hit = !own && (Site.cfg.views.count === 'every' || now - last > 864e5);
-    fetch('https://abacus.jasoncameron.dev/' + (hit ? 'hit' : 'get') + '/fear.moe.page/views', { cache: 'no-store' })
-      .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) {
-        if (hit) try { localStorage.setItem(mark, String(now)); } catch (e) {}
-        views.real = Math.max(0, +j.value || 0); renderViews();
-      }, function () { views.real = -1; renderViews(); });
+    function ask(kind) {
+      return fetch('https://abacus.jasoncameron.dev/' + kind + '/fear.moe.page/views', { cache: 'no-store' })
+        .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw 0; return r.json(); });
+    }
+    if (hit) try { localStorage.setItem(mark, String(now)); } catch (e) {}
+    // if the counting request fails on the way back, still read the number
+    ask(hit ? 'hit' : 'get').catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return ask('get'); }); })
+      .then(function (j) { views.real = Math.max(0, +j.value || 0); renderViews(); }, function () { views.real = -1; renderViews(); });
   }
   Site.countViews = countViews;
   function fmtViews(n, compact) {
@@ -639,8 +641,9 @@
       el.innerHTML = ''; el.dataset.sig = sig;
       if (v.icon !== false) { var i = document.createElement('i'); i.className = 'fa-solid fa-eye'; el.appendChild(i); }
       b = document.createElement('b'); el.appendChild(b);
-      if (v.label) { var s = document.createElement('span'); s.textContent = v.label; el.appendChild(s); }
+      if (v.label) { var s = document.createElement('span'); el.appendChild(s); }
     }
+    var sp = el.querySelector('span'); if (sp) sp.textContent = total === 1 && v.label === 'views' ? 'view' : v.label;
     // count up the first time it shows
     var from = views.shown == null ? Math.floor(total * .6) : views.shown;
     views.shown = total;
