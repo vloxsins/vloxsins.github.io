@@ -210,5 +210,211 @@
     "key": "523d9c4d-476a-455c-80dd-ad41aa1564cd",
     "keep": false,
     "entries": []
-  }
+  },
+  "contact": {
+    "show": true,
+    "place": "corner",
+    "label": "contact",
+    "title": "Contact",
+    "intro": "Send me a message and I'll get back to you.",
+    "keep": false
+  },
+  "profiles": [
+    {
+      "id": "mxm54mql",
+      "name": "elitecodax",
+      "t": 1797184297245,
+      "data": {
+        "discordId": "920553087696011285",
+        "tab": {
+          "title": "Vloxsin",
+          "typing": false,
+          "iconLock": true,
+          "iconUrl": "assets/sparkle.png"
+        },
+        "enter": {
+          "show": true,
+          "text": "click to enter"
+        },
+        "theme": {
+          "preset": "void",
+          "bg": "#000000",
+          "card": "#050505",
+          "ink": "#ffffff",
+          "soft": "#bdbdbd",
+          "mute": "#6b6b6b",
+          "line": "#1a1a1a",
+          "accent": "#ffffff",
+          "font": "Montserrat",
+          "radius": 26,
+          "grayscalePfp": true,
+          "bgImage": "",
+          "bgDim": 0,
+          "bgBlur": 0,
+          "glass": false,
+          "effect": "snow",
+          "dots": true,
+          "layout": "long",
+          "media": "stack",
+          "flow": "one",
+          "wallpaper": "none",
+          "wallSpeed": 1,
+          "fontName": "",
+          "fontMsg": "",
+          "fontWidgets": "",
+          "fontSocials": "",
+          "grad": {
+            "a": "#0b0b0b",
+            "b": "#8a8a8a",
+            "c": "",
+            "angle": 135,
+            "animate": true
+          },
+          "gradBg": false,
+          "gradButtons": false,
+          "gradBorder": false,
+          "tg": {
+            "name": {
+              "use": "main"
+            },
+            "type": {
+              "use": "main"
+            },
+            "tagline": {
+              "use": "",
+              "a": "#0b0b0b",
+              "b": "#8a8a8a",
+              "c": "",
+              "angle": 135,
+              "move": true
+            },
+            "location": {
+              "use": "",
+              "a": "#0b0b0b",
+              "b": "#8a8a8a",
+              "c": "",
+              "angle": 135,
+              "move": true
+            }
+          }
+        },
+        "hero": {
+          "show": true,
+          "words": [
+            "Codax",
+            "Caulculas",
+            "fear.moe.page"
+          ],
+          "cue": "scroll for information",
+          "bannerLock": true,
+          "bannerUrl": "assets/u/mxly0t0o-img-4563.jpg",
+          "halftone": true
+        },
+        "profile": {
+          "name": "Codax",
+          "nameLock": true,
+          "avatarLock": false,
+          "avatarUrl": "assets/avatar.png",
+          "decoShow": false,
+          "decoLock": false,
+          "decoUrl": "",
+          "statusDot": false,
+          "tagline": "If I die unknown and a virgin atleast I tried",
+          "location": "Earth",
+          "bio": [
+            "Hey, I go by a many names, but most people know me as Codax. I’m a content creator known for Larping Minecraft CC's, with connections across the community—from creators and public figures to developers. I also work on Roblox games like Mirror’s Line and Flip It! and have tried other projects, including apps and games like Roblast, Lucent, DiscoverGG and Meg Beyond. I create content across different apps and games.",
+            "I’ve competed at a high level in multiple titles: in 2025, I reached Arch in Rivals, and held #1 OCE and #1 OCE Overall, Division 2 in competitive Fortnite. I’ve also reached over one million combined across platforms, so check out my socials!"
+          ]
+        },
+        "badges": [
+          {
+            "label": "Verified",
+            "icon": "fa-solid fa-circle-check",
+            "color": "#1d9bf0",
+            "show": true
+          },
+          {
+            "label": "Premium",
+            "icon": "fa-solid fa-gem",
+            "color": "#a855f7",
+            "show": true
+          },
+          {
+            "label": "Developer",
+            "icon": "fa-solid fa-code",
+            "color": "#23a55a",
+            "show": true
+          }
+        ],
+        "links": [
+          {
+            "type": "guns",
+            "label": "Guns.lol",
+            "url": "https://guns.lol/6pod"
+          },
+          {
+            "type": "discord",
+            "label": "Discord",
+            "url": "https://discord.com/users/920553087696011285"
+          },
+          {
+            "type": "roblox",
+            "label": "Roblox",
+            "url": "https://www.roblox.com/users/2040874596/profile"
+          },
+          {
+            "type": "tiktok",
+            "label": "TikTok",
+            "url": "https://tiktok.com/@mcswight"
+          },
+          {
+            "type": "youtube",
+            "label": "YouTube",
+            "url": "https://www.youtube.com/channel/UC4cjrxQS4t-5LxkneiD-8-Q"
+          }
+        ],
+        "socials": {
+          "style": "chips",
+          "color": "ink",
+          "custom": "#0b0b0b",
+          "size": 16
+        },
+        "music": {
+          "show": true,
+          "mode": "live",
+          "lyrics": true,
+          "autoplay": true,
+          "volume": 0.3,
+          "shuffle": false,
+          "embedBar": "hide",
+          "queue": [
+            {
+              "url": "https://open.spotify.com/album/4BHrkOnaTMabgNf5pZkpEO?si=wzE-mBICTs6TpRdELd2prQ",
+              "title": "Dead To Me (Ft. Lox Chatterbox)",
+              "artist": "Fraxo, Whales, Lox Chatterbox",
+              "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e024e75a7c09258fbb6be609b0d"
+            }
+          ]
+        },
+        "widgets": [
+          {
+            "type": "discord",
+            "showActivity": true
+          },
+          {
+            "type": "video",
+            "url": "https://www.youtube.com/watch?v=M_GjyUq6F6c",
+            "hideControls": true,
+            "dim": true,
+            "showTitle": false
+          }
+        ],
+        "stickers": [],
+        "credit": {
+          "text": "designed by",
+          "name": "hail codax!"
+        }
+      }
+    }
+  ]
 }
