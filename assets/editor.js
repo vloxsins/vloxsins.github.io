@@ -289,7 +289,7 @@
   var TABS = [
     ['profile', 'Profile', 'fa-user'], ['style', 'Style', 'fa-palette'], ['fonts', 'Fonts', 'fa-font'], ['gradient', 'Gradients', 'fa-droplet'],
     ['background', 'Background', 'fa-mountain-sun'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
-    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['settings', 'Settings', 'fa-gear']
+    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['guestbook', 'Guestbook', 'fa-feather-pointed'], ['settings', 'Settings', 'fa-gear']
   ];
 
   function lanyardLine() {
@@ -580,6 +580,44 @@
           }, [], 'No stickers yet.')])
       ];
     },
+    guestbook: function () {
+      var G = window.Guestbook;
+      if (!G) return [note('The guestbook is still loading. Try this tab again in a moment.')];
+      var q = G.queue(), book = get('guestbook.entries') || [];
+      function preview(e, tools) {
+        return h('div', { class: 'ed-gbe' }, [G.sigSvg(e.s), h('div', { class: 'ed-gbm' }, [
+          h('span', { text: (e.n ? '"' + e.n + '"  ' : '') + G.fmtDate(e.t) })].concat(tools))]);
+      }
+      var waiting = q.map(function (e) {
+        return preview(e, [btn('Approve', function () {
+          set('guestbook.entries', [e].concat((get('guestbook.entries') || []).filter(function (x) { return x.id !== e.id; })));
+          G.saveQueue(G.queue().filter(function (x) { return x.id !== e.id; })); changed(); draw();
+          status('approved, press Publish so everyone sees it', 'warn');
+        }, 'primary'), btn('Delete', function () { G.saveQueue(G.queue().filter(function (x) { return x.id !== e.id; })); draw(); })]);
+      });
+      var paste = h('input', { type: 'text', placeholder: 'Paste an approve link from the email' });
+      var pasteMsg = h('small', { class: 'ed-h' });
+      var inBook = book.map(function (e, i) {
+        return preview(e, [btn('Delete', function () { var a = get('guestbook.entries').slice(); a.splice(i, 1); set('guestbook.entries', a); changed(); draw(); })]);
+      });
+      return [
+        group('Guestbook', [chk('guestbook.show', 'Show the guestbook', 'Visitors draw a signature, leave a contact and an optional note. Each one is emailed to you and only shows after you approve it here.'),
+          sel('guestbook.place', 'Where the button goes', [['corner', 'Bottom left, next to the views'], ['socials', 'In your socials row']]),
+          txt('guestbook.label', 'Button word', { ph: 'guestbook' }), txt('guestbook.title', 'Title', { ph: 'Guestbook' }),
+          area('guestbook.intro', 'Line under the title', { rows: 2 }),
+          chk('guestbook.keep', 'Keep the button showing when scrolling', 'Only for the bottom left spot. Otherwise it fades away with the view counter.')]),
+        group('Email', [txt('guestbook.to', 'Send new signatures to', { ph: 'you@example.com',
+          hint: 'The first signature sends this inbox an email from FormSubmit with an Activate button. Press it once, and signatures arrive from then on. FormSubmit then also emails you a random code you can paste here instead of your address, so your address isn\'t in the page.' })]),
+        group('Waiting for you (' + q.length + ')', [q.length ? null : note('Nothing waiting on this device. Open the approve link from a signature email here, or paste it below.')]
+          .concat(waiting).concat([field('Add from an email', paste), h('div', { class: 'ed-row' }, [btn('Add', function () {
+            var e = G.readLink(paste.value);
+            if (!e) { pasteMsg.textContent = 'That doesn\'t look like an approve link from the guestbook email.'; return; }
+            G.addToQueue(e); draw();
+          })]), pasteMsg])),
+        group('In the book (' + book.length + ')', inBook.length ? inBook : [note('No approved signatures yet.')]),
+        note('Approving or deleting changes the book on your screen. Press Publish to update it for everyone.')
+      ];
+    },
     settings: function () {
       var nc = h('input', { type: 'password', placeholder: 'new code', autocomplete: 'new-password' });
       var imp = h('input', { type: 'file', accept: 'application/json,.json', style: 'display:none', onchange: function () {
@@ -739,7 +777,7 @@
   }
 
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=9' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=10' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     ind = h('span', { class: 'ed-ind' });
@@ -799,6 +837,7 @@
     if (Site.lenis) Site.lenis.start();
     dirty = JSON.stringify(Site.cfg) !== JSON.stringify(published);
     status(dirty ? 'unpublished changes from last time' : 'everything is published', dirty ? 'warn' : '');
+    if (Site.editorTab) { tab = Site.editorTab; Site.editorTab = null; query = ''; }
     shownTab = null; draw();
     setTimeout(function () { moveInd(); arrows(); }, 60);
   }

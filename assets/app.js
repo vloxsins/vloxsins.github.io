@@ -22,7 +22,8 @@
     widgets: [],
     stickers: [],
     credit: { text: 'designed by', name: 'hail codax!' },
-    views: { show: true, extra: 0, label: 'views', icon: true, compact: false, count: 'daily', keep: false, size: 13 }
+    views: { show: true, extra: 0, label: 'views', icon: true, compact: false, count: 'daily', keep: false, size: 13 },
+    guestbook: { show: true, place: 'corner', label: 'guestbook', title: 'Guestbook', intro: 'Draw your signature and leave a way to reach you.', to: 'alezztix@gmail.com', keep: false, entries: [] }
   };
 
   var ICONS = {
@@ -604,6 +605,7 @@
 
   function render() {
     renderTheme(); renderTab(); renderHero(); renderProfile(); renderWidgets(); renderStickers(); renderRest(); renderViews();
+    if (window.Guestbook) window.Guestbook.render();
     music.applyVolume(); layoutScreens();
   }
   Site.render = render;
@@ -630,9 +632,15 @@
   function fmtViews(n, compact) {
     try { return compact ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : n.toLocaleString('en'); } catch (e) { return String(n); }
   }
+  // the bottom left corner holds the view counter and the guestbook button
+  function corner() {
+    var c = $('corner'); if (!c) { c = document.createElement('div'); c.id = 'corner'; c.className = 'corner'; document.body.appendChild(c); }
+    return c;
+  }
+  Site.corner = corner;
   function renderViews() {
     var v = Site.cfg.views || {}, el = $('views');
-    if (!el) { el = document.createElement('div'); el.id = 'views'; el.className = 'views'; el.setAttribute('aria-label', 'profile views'); document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'views'; el.className = 'views'; el.setAttribute('aria-label', 'profile views'); corner().insertBefore(el, corner().firstChild); }
     var ok = v.show !== false && views.real != null && views.real >= 0;
     el.hidden = !ok; if (!ok) return;
     var total = views.real + Math.max(0, Math.round(+v.extra || 0));
@@ -1061,7 +1069,7 @@
       $('hero').style.opacity = String(Math.max(0, 1 - Math.max(0, p - .15) * 1.6));
       $('down').style.opacity = String(1 - p * 3);
     }
-    var vw = $('views'); if (vw) vw.classList.toggle('gone', y > vh * .12);
+    var cn = $('corner'); if (cn) cn.classList.toggle('gone', y > vh * .12);
     var on = 0; T.forEach(function (t, k) { if (y + vh / 2 >= t) on = k; });
     [].forEach.call($('dots').children, function (d, n) { d.classList.toggle('on', n === on); });
     clearTimeout(snapT);
@@ -1082,8 +1090,8 @@
   /* one wheel turn, swipe or key press moves a whole screen, like pray.rip. Inside a screen that's taller
      than the window you scroll normally until its end, then the next turn moves on */
   var moving = false, moveT = 0;
-  function paging() { return Site.entered && !Site.editing && !placing && Site.cfg && sections().length > 1 && !$('lock').classList.contains('open'); }
-  function skip(t) { return t && t.closest && t.closest('.ed, .lock, .placebar, [data-lenis-prevent], input, textarea, select, [contenteditable], iframe'); }
+  function paging() { return Site.entered && !Site.editing && !placing && Site.cfg && sections().length > 1 && !$('lock').classList.contains('open') && !document.body.classList.contains('gb-open'); }
+  function skip(t) { return t && t.closest && t.closest('.ed, .lock, .gb, .placebar, [data-lenis-prevent], input, textarea, select, [contenteditable], iframe'); }
   function page(y) {
     moving = true; clearTimeout(moveT); clearTimeout(snapT);
     scrollTo(y, 1.15);
@@ -1187,7 +1195,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=12' });
+    var s = h('script', { src: 'assets/editor.js?v=13' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

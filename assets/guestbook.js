@@ -1,0 +1,277 @@
+/* guestbook: visitors draw a signature and leave a contact; it is emailed to the owner, who approves it in the editor before it shows */
+(function () {
+  'use strict';
+  var Site = window.Site;
+  if (!Site) return;
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, props, kids) {
+    var e = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v == null || v === false) return;
+      if (k === 'text') e.textContent = v;
+      else if (k === 'class') e.className = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var NS = 'http://www.w3.org/2000/svg', W = 600, H = 200, QUEUE = 'vlox.gbq';
+  function cfg() { return (Site.cfg && Site.cfg.guestbook) || {}; }
+
+  /* ---------- keeping it clean ---------- */
+  // a plain word list, checked after undoing common letter swaps (like 4 for a or $ for s)
+  var BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'pussy', 'penis', 'vagina', 'porn', 'nude', 'nudes', 'sex', 'sexy', 'boob', 'tits', 'titty',
+    'whore', 'slut', 'rape', 'rapist', 'nigger', 'nigga', 'faggot', 'fag', 'retard', 'tranny', 'kike', 'spic', 'chink', 'wetback', 'coon', 'dyke',
+    'kys', 'killyourself', 'hitler', 'nazi', 'cum', 'jizz', 'anal', 'asshole', 'bastard', 'wank', 'twat', 'onlyfans', 'horny', 'milf', 'hentai', 'pedo', 'molest'];
+  var LONG = BAD.filter(function (w) { return w.length >= 5 || /nig|fag|kike|kys|rape|pedo/.test(w); });
+  function squash(s) {
+    return String(s || '').toLowerCase().replace(/[0@4]/g, function (c) { return c === '0' ? 'o' : 'a'; }).replace(/[1!|]/g, 'i').replace(/3/g, 'e')
+      .replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
+  }
+  function rude(s) {
+    var t = squash(s), words = t.split(/[^a-z]+/), joined = t.replace(/[^a-z]/g, '');
+    if (words.some(function (w) { return w && BAD.indexOf(w) >= 0; })) return true;
+    if (words.some(function (w) { return BAD.some(function (b) { return b.length >= 4 && w.indexOf(b) === 0 && w.length <= b.length + 3; }); })) return true;
+    return LONG.some(function (b) { return joined.indexOf(b) >= 0; });
+  }
+  function hasLink(s) { return /(https?:\/\/|www\.|\.(com|net|xyz|ru|io|gg|ly)\b)/i.test(s); }
+
+  /* ---------- signatures as small drawings ---------- */
+  function okPath(d) { return typeof d === 'string' && d.length > 6 && d.length <= 7000 && /^[ML0-9 ]+$/.test(d); }
+  function strokes(d) {
+    var out = [], cur = null, nums = d.trim().split(/\s+/), cmd = '';
+    for (var i = 0; i < nums.length; i++) {
+      var t = nums[i];
+      if (t === 'M' || t === 'L') { cmd = t; continue; }
+      if (t[0] === 'M' || t[0] === 'L') { cmd = t[0]; t = t.slice(1); }
+      var x = +t, y = +nums[++i]; if (isNaN(x) || isNaN(y)) continue;
+      if (cmd === 'M' || !cur) { cur = []; out.push(cur); }
+      cur.push([x, y]); cmd = 'L';
+    }
+    return out;
+  }
+  // smooth curves through the points when showing them
+  function smooth(d) {
+    return strokes(d).map(function (p) {
+      if (p.length === 1) return 'M' + p[0][0] + ' ' + p[0][1] + 'l.1 0';
+      var s = 'M' + p[0][0] + ' ' + p[0][1];
+      for (var i = 1; i < p.length - 1; i++) s += 'Q' + p[i][0] + ' ' + p[i][1] + ' ' + (p[i][0] + p[i + 1][0]) / 2 + ' ' + (p[i][1] + p[i + 1][1]) / 2;
+      var l = p[p.length - 1]; return s + 'L' + l[0] + ' ' + l[1];
+    }).join('');
+  }
+  function sigSvg(d) {
+    var svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'gb-sig'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Signature');
+    if (okPath(d)) path.setAttribute('d', smooth(d));
+    svg.appendChild(path); return svg;
+  }
+  function encode(list, tol) {
+    function q(v, max) { return Math.round(Math.max(0, Math.min(max, v))); }
+    return list.filter(function (p) { return p.length; }).map(function (p) {
+      var kept = [p[0]];
+      for (var i = 1; i < p.length; i++) {
+        var a = kept[kept.length - 1], b = p[i];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= tol || i === p.length - 1) kept.push(b);
+      }
+      return 'M ' + kept.map(function (pt, k) { return (k ? 'L ' : '') + q(pt[0], W) + ' ' + q(pt[1], H); }).join(' ');
+    }).join(' ');
+  }
+  function compact(list) {
+    var tol = 3, d = encode(list, tol);
+    while (d.length > 6000 && tol < 40) { tol *= 1.5; d = encode(list, tol); }
+    return d.length <= 6000 ? d : '';
+  }
+
+  /* ---------- approve links ---------- */
+  function b64u(s) { var b = new TextEncoder().encode(s), o = ''; b.forEach(function (x) { o += String.fromCharCode(x); }); return btoa(o).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return new TextDecoder().decode(a);
+  }
+  function clean(e) {
+    if (!e || typeof e !== 'object' || !okPath(e.s)) return null;
+    return { id: String(e.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Date.now().toString(36), s: e.s,
+      n: String(e.n || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 120), t: +e.t || Date.now() };
+  }
+  // reads the code at the end of an approve link (or the whole link)
+  function readLink(text) {
+    var m = String(text || '').match(/gb=([A-Za-z0-9_-]+)/); if (!m) return null;
+    try { return clean(JSON.parse(unb64u(m[1]))); } catch (e) { return null; }
+  }
+  function queue() { try { return (JSON.parse(localStorage.getItem(QUEUE) || '[]') || []).map(clean).filter(Boolean); } catch (e) { return []; } }
+  function saveQueue(q) { try { localStorage.setItem(QUEUE, JSON.stringify(q)); } catch (e) {} }
+  function addToQueue(e) {
+    if (!e) return false;
+    var q = queue(), inBook = (cfg().entries || []).some(function (x) { return x.id === e.id; });
+    if (inBook || q.some(function (x) { return x.id === e.id; })) return true;
+    q.unshift(e); saveQueue(q); return true;
+  }
+
+  /* ---------- the book ---------- */
+  function fmtDate(t) { try { return new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  function entryCard(e) {
+    return h('article', { class: 'gb-e' }, [sigSvg(e.s), e.n ? h('p', { text: e.n }) : null,
+      h('div', { class: 'gb-m' }, [h('span', { text: 'signed' }), h('time', { text: fmtDate(e.t) })])]);
+  }
+  var box, form, list, pad, sig = [], drawing = null, sending = false;
+  function build() {
+    if (box) return;
+    var c = h('canvas', { class: 'gb-pad', 'aria-label': 'Signature pad' });
+    pad = c;
+    var contact = h('input', { type: 'text', id: 'gbContact', maxlength: '80', autocomplete: 'off', placeholder: 'Discord, Instagram, email…' });
+    var noteI = h('textarea', { id: 'gbNote', maxlength: '120', rows: '2', placeholder: 'Say hi.' });
+    var count = h('span', { class: 'gb-c', text: '0/120' });
+    var hp = h('input', { type: 'text', name: 'company', tabindex: '-1', autocomplete: 'off', class: 'gb-hp', 'aria-hidden': 'true' });
+    var msg = h('small', { class: 'gb-msg', id: 'gbMsg' });
+    var post = h('button', { type: 'submit', class: 'gb-post', disabled: true, text: 'post' });
+    function ready() { post.disabled = sending || !sig.length || contact.value.trim().length < 3; }
+    contact.addEventListener('input', ready);
+    noteI.addEventListener('input', function () { count.textContent = noteI.value.length + '/120'; });
+    form = h('form', { class: 'gb-form', novalidate: true }, [
+      h('div', { class: 'gb-fh' }, [h('b', { text: 'Sign the book' }),
+        h('button', { type: 'button', class: 'gb-x', title: 'Close the form', onclick: function () { form.classList.remove('open'); } }, [h('i', { class: 'fa-solid fa-xmark' })])]),
+      h('div', { class: 'gb-padw' }, [c, h('span', { class: 'gb-ph', text: 'draw your signature here' }),
+        h('button', { type: 'button', class: 'gb-clear', onclick: function () { sig = []; paint(); ready(); } }, ['clear'])]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['contact ', h('em', { text: '(only Codax sees this)' })]), contact]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['note ', h('em', { text: '(optional)' }), count]), noteI]),
+      hp,
+      h('div', { class: 'gb-ff' }, [msg, post])
+    ]);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (post.disabled) return;
+      send(contact.value.trim(), noteI.value.trim(), hp.value, function (ok) {
+        if (ok) { sig = []; paint(); contact.value = ''; noteI.value = ''; count.textContent = '0/120'; }
+        ready();
+      });
+      ready();
+    });
+    function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+    c.addEventListener('pointerdown', function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); drawing = [pos(e)]; sig.push(drawing); paint(); });
+    c.addEventListener('pointermove', function (e) { if (!drawing) return; drawing.push(pos(e)); paint(); });
+    function stop() { if (!drawing) return; drawing = null; ready(); }
+    c.addEventListener('pointerup', stop); c.addEventListener('pointercancel', stop); c.addEventListener('lostpointercapture', stop);
+
+    list = h('div', { class: 'gb-list' });
+    var head = h('div', { class: 'gb-h' }, [
+      h('div', null, [h('h2', { id: 'gbTitle' }), h('p', { id: 'gbIntro' })]),
+      h('div', { class: 'gb-hb' }, [
+        h('button', { type: 'button', class: 'gb-sign', onclick: function () { form.classList.add('open'); requestAnimationFrame(size); } }, ['sign the book']),
+        h('button', { type: 'button', class: 'gb-x', title: 'Close', onclick: close }, [h('i', { class: 'fa-solid fa-xmark' })])])
+    ]);
+    box = h('div', { class: 'gb', id: 'gb', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gbTitle' }, [
+      h('div', { class: 'gb-box', 'data-lenis-prevent': '' }, [head, form, list])]);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.body.appendChild(box);
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) close(); });
+    addEventListener('resize', function () { if (form.classList.contains('open')) size(); });
+  }
+  function size() {
+    var r = pad.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!r.width) return;
+    pad.width = Math.round(r.width * dpr); pad.height = Math.round(r.height * dpr); paint();
+  }
+  function paint() {
+    var ctx = pad.getContext('2d'), k = pad.width / W;
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    ctx.strokeStyle = getComputedStyle(pad).color; ctx.lineWidth = 2.4 * k; ctx.lineCap = ctx.lineJoin = 'round';
+    sig.forEach(function (p) {
+      ctx.beginPath(); ctx.moveTo(p[0][0] * k, p[0][1] * k);
+      if (p.length === 1) ctx.lineTo(p[0][0] * k + .1, p[0][1] * k);
+      for (var i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0] * k, p[i][1] * k, (p[i][0] + p[i + 1][0]) / 2 * k, (p[i][1] + p[i + 1][1]) / 2 * k);
+      if (p.length > 1) ctx.lineTo(p[p.length - 1][0] * k, p[p.length - 1][1] * k);
+      ctx.stroke();
+    });
+    form.classList.toggle('has-sig', sig.length > 0);
+  }
+  function say(t, kind) { var m = $('gbMsg'); m.textContent = t; m.className = 'gb-msg ' + (kind || ''); }
+  function send(contact, note, honey, done) {
+    var g = cfg(), to = String(g.to || '').trim();
+    if (honey) { say('Thanks! Codax will look at it soon.', 'ok'); return done(true); }
+    var len = sig.reduce(function (n, p) { return n + p.length; }, 0);
+    if (len < 12) { say('That looks too short for a signature. Try signing again.', 'bad'); return done(false); }
+    if (rude(contact) || rude(note)) { say('Please keep it friendly. Try different words.', 'bad'); return done(false); }
+    if (hasLink(note)) { say('Links can\'t go in the note.', 'bad'); return done(false); }
+    var last = 0; try { last = +localStorage.getItem('vlox.gbsent') || 0; } catch (e) {}
+    if (Date.now() - last < 6e5) { say('You signed a moment ago. Codax will look at it soon.', 'ok'); return done(false); }
+    if (!to) { say('The guestbook isn\'t taking signatures right now.', 'bad'); return done(false); }
+    var d = compact(sig); if (!d) { say('That signature is too detailed. Try a simpler one.', 'bad'); return done(false); }
+    var e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), s: d, n: note, t: Date.now() };
+    var link = location.origin + location.pathname + '#gb=' + b64u(JSON.stringify(e));
+    var body = { _subject: 'New guestbook signature on ' + location.hostname, _template: 'table', _captcha: 'false',
+      contact: contact, note: note || '(none)', signed: new Date(e.t).toUTCString(),
+      'to approve': 'Open this link on the device you edit from, unlock the editor, then press Approve and Publish: ' + link };
+    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(contact)) body._replyto = contact;
+    sending = true; say('Sending…');
+    fetch('https://formsubmit.co/ajax/' + to.replace(/[^a-zA-Z0-9@._+-]/g, ''), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+      sending = false;
+      var ok = j && (j.success === true || j.success === 'true');
+      if (ok) {
+        try { localStorage.setItem('vlox.gbsent', String(Date.now())); } catch (er) {}
+        say('Signed! It shows here once Codax approves it.', 'ok'); done(true);
+      } else if (j && /activ/i.test(j.message || '')) {
+        say('The guestbook is still being switched on. Please try again later.', 'bad'); done(false);
+      } else { say('That didn\'t send. Please try again.', 'bad'); done(false); }
+    }, function () { sending = false; say('That didn\'t send. Check your connection and try again.', 'bad'); done(false); });
+  }
+  function fill() {
+    var g = cfg();
+    $('gbTitle').textContent = g.title || 'Guestbook';
+    $('gbIntro').textContent = g.intro || '';
+    list.innerHTML = '';
+    var es = (g.entries || []).map(clean).filter(Boolean);
+    if (!es.length) list.appendChild(h('p', { class: 'gb-empty', text: 'No signatures yet. Be the first.' }));
+    es.forEach(function (e) { list.appendChild(entryCard(e)); });
+  }
+  var openedFrom = null;
+  function open() {
+    build(); fill(); openedFrom = document.activeElement;
+    box.classList.add('open'); document.body.classList.add('gb-open');
+    if (Site.lenis) Site.lenis.stop();
+    setTimeout(function () { var b = box.querySelector('.gb-sign'); if (b) b.focus(); }, 60);
+  }
+  function close() {
+    box.classList.remove('open'); document.body.classList.remove('gb-open');
+    if (Site.lenis && Site.entered && !Site.editing) Site.lenis.start();
+    if (openedFrom && openedFrom.focus) try { openedFrom.focus(); } catch (e) {}
+  }
+
+  /* ---------- the button: bottom left, or in the socials row ---------- */
+  function render() {
+    var g = cfg(), on = g.show !== false, corner = $('corner');
+    var b = $('gbBtn');
+    if (!b) {
+      b = h('button', { type: 'button', id: 'gbBtn', class: 'gbb', onclick: open }, [h('i', { class: 'fa-solid fa-feather-pointed' }), h('span')]);
+      corner.appendChild(b);
+    }
+    b.querySelector('span').textContent = g.label || 'guestbook';
+    b.hidden = !on || g.place === 'socials';
+    b.classList.toggle('keep', !!g.keep);
+    var m = $('meta');
+    if (m && on && g.place === 'socials' && !m.querySelector('.gb-soc')) {
+      m.appendChild(h('a', { href: '#guestbook', class: 'gb-soc', title: g.label || 'guestbook', 'aria-label': g.label || 'guestbook',
+        onclick: function (e) { e.preventDefault(); open(); } }, [h('i', { class: 'fa-solid fa-feather-pointed' }), h('span', { class: 'lb', text: g.label || 'guestbook' })]));
+    }
+    if (box && box.classList.contains('open')) fill();
+  }
+
+  // an approve link from the email: keep the signature on this device and open the editor at the guestbook
+  function fromLink() {
+    var m = location.hash.match(/gb=([A-Za-z0-9_-]+)/); if (!m) return;
+    var e = readLink(location.hash);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (er) {}
+    if (!addToQueue(e)) return;
+    Site.editorTab = 'guestbook';
+    var go = function () { if (Site.openLock) Site.openLock(); };
+    if (Site.entered) go(); else { var t = setInterval(function () { if (Site.entered) { clearInterval(t); setTimeout(go, 500); } }, 300); }
+  }
+
+  window.Guestbook = { render: render, open: open, sigSvg: sigSvg, readLink: readLink, queue: queue, saveQueue: saveQueue, addToQueue: addToQueue, clean: clean, fmtDate: fmtDate };
+  if (Site.cfg) render();
+  fromLink();
+  addEventListener('hashchange', fromLink);
+})();
