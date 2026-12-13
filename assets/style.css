@@ -148,7 +148,7 @@ section { min-height: 100svh; position: relative; display: grid; place-items: ce
 .lyrics .note { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--mute); }
 .embed { margin-top: 14px; border-radius: 12px; overflow: hidden; }
 /* the hidden Spotify player stays inside the window (browsers never load a player parked off screen) but is see-through and can't be clicked */
-.embed.ghost { position: fixed; width: 300px; height: 80px; right: 0; bottom: 0; opacity: .01; pointer-events: none; margin: 0; z-index: 0; }
+.embed.ghost { position: fixed; width: 300px; height: 80px; right: 0; bottom: 0; opacity: .001; pointer-events: none; margin: 0; z-index: 0; }
 .embed iframe { display: block; border: 0; }
 
 /* credit */

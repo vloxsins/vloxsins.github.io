@@ -694,7 +694,9 @@
     w.classList.toggle('can-l', nav.scrollLeft > 4); w.classList.toggle('can-r', nav.scrollLeft < navMax() - 4);
   }
   function moveInd() {
-    var on = nav.querySelector('button.on'); if (!on) return;
+    var on = nav.querySelector('button.on');
+    ind.style.opacity = on ? '' : '0';  // while searching no tab is picked, so the pill hides instead of sitting on the last tab
+    if (!on) return;
     ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
   }
   function centre(on) { if (on) navTo(on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
@@ -704,20 +706,20 @@
     tab = k; draw();
   }
 
+  var out;  // the page being drawn; the scroll box itself never moves, only the page inside it
   function draw() {
     if (!panel) return;
     [].forEach.call(nav.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.t === tab && !query); });
     var fresh = shownTab !== (query ? '?' : tab), from = TABS.map(function (t) { return t[0]; });
     var back = fresh && shownTab && from.indexOf(tab) < from.indexOf(shownTab);
-    if (fresh) { centre(nav.querySelector('button.on')); body.scrollTop = 0; }
+    if (fresh) centre(nav.querySelector('button.on'));
     moveInd();
-    var y = body.scrollTop; body.innerHTML = '';
+    var y = body.scrollTop;
     Site.onPresence = null;
-    if (query) search(); else pages[tab]().forEach(function (n) { if (n) body.appendChild(n); });
-    if (fresh) {
-      body.classList.remove('ed-in', 'ed-back'); void body.offsetWidth;
-      body.classList.add('ed-in'); if (back) body.classList.add('ed-back');
-    } else body.scrollTop = y;
+    out = h('div', { class: 'ed-page' + (fresh && shownTab ? ' ed-in' + (back ? ' ed-back' : '') : '') });
+    if (query) search(); else pages[tab]().forEach(function (n) { if (n) out.appendChild(n); });
+    body.replaceChildren(out);
+    body.scrollTop = fresh ? 0 : y;
     shownTab = query ? '?' : tab;
   }
   // search every tab for a setting
@@ -730,14 +732,14 @@
         var h4 = g.querySelector('h4');
         var tag = h('button', { type: 'button', class: 'ed-where', onclick: function () { pick(t[0]); } }, [h('i', { class: 'fa-solid ' + t[2] }), t[1]]);
         if (h4) h4.appendChild(tag); else g.insertBefore(tag, g.firstChild);
-        body.appendChild(g); found++;
+        out.appendChild(g); found++;
       });
     });
-    if (!found) body.appendChild(note('Nothing called "' + query + '". Try another word, like colour, font, song or sticker.'));
+    if (!found) out.appendChild(note('Nothing called "' + query + '". Try another word, like colour, font, song or sticker.'));
   }
 
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=8' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=9' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     ind = h('span', { class: 'ed-ind' });
