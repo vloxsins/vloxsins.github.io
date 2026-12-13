@@ -27,7 +27,7 @@
     "bgImage": "",
     "bgDim": 0,
     "bgBlur": 0,
-    "glass": true,
+    "glass": false,
     "effect": "none",
     "dots": true,
     "layout": "panel"
