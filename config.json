@@ -31,6 +31,7 @@
     "effect": "snow",
     "dots": true,
     "layout": "long",
+    "media": "side",
     "wallpaper": "none",
     "wallSpeed": 1,
     "fontName": "",
