@@ -418,3 +418,6 @@ body.flow-one #screens [data-reveal] { transform: translateY(26px); filter: none
 body.flow-one #screens [data-reveal].in { transform: none; }
 body.flow-one .mrow.has-w.stack { width: 100%; }
 .gb-m span b { color: var(--ink); font-weight: 700; }
+
+/* phones: keep the scroll hint clear of the bottom-left buttons */
+@media (max-width: 640px) { .down { bottom: 64px; } }
