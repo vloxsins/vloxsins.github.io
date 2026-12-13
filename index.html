@@ -3,264 +3,213 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#120a06">
-  <title>@Vloxsin</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Vloxsin</title>
   <meta name="description" content="Vloxsin: If I die unknown and a virgin atleast I tried">
-  <meta property="og:title" content="@Vloxsin">
+  <meta property="og:title" content="Vloxsin">
   <meta property="og:description" content="If I die unknown and a virgin atleast I tried">
   <meta property="og:image" content="assets/avatar.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
+    :root { --ink: #0b0b0b; --soft: #3a3a3a; --mute: #8a8a8a; --line: #e4e4e4; --bg: #ffffff; }
     * { box-sizing: border-box; min-width: 0; }
     html, body { margin: 0; height: 100%; }
-    body {
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff; background: #120a06; overflow: hidden;
-      display: grid; place-items: center; min-height: 100svh;
-      -webkit-font-smoothing: antialiased;
-    }
+    body { font-family: Montserrat, ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--bg);
+      -webkit-font-smoothing: antialiased; overflow: hidden; }
     a { color: inherit; text-decoration: none; }
 
-    /* background video, slightly bigger than the screen so it can drift with the mouse */
-    .bg { position: fixed; inset: -3%; z-index: 0; width: 106%; height: 106%; object-fit: cover;
-      transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -16px), 0); transition: transform .2s linear; }
-    .shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.42) 85%); }
+    /* full-screen sections that snap, like a slideshow */
+    .snap { height: 100svh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+    .snap::-webkit-scrollbar { display: none; }
+    section { height: 100svh; scroll-snap-align: start; position: relative; display: grid; place-items: center; padding: 32px 20px; }
 
-    /* falling snow */
-    .snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
-    .snow span { position: absolute; top: -24px; color: #fff; opacity: .9; animation: fall linear infinite;
-      text-shadow: 0 0 6px rgba(255,255,255,.8); will-change: transform; }
-    @keyframes fall { to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(240deg); } }
-
-    /* click to enter */
-    .enter { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; cursor: pointer;
-      background: rgba(0,0,0,.35); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      font-size: 22px; font-weight: 500; letter-spacing: .01em; transition: opacity .8s ease, visibility .8s; }
-    .enter span { animation: breathe 2.4s ease-in-out infinite; }
-    @keyframes breathe { 50% { opacity: .55; } }
+    /* click to enter: the whole page sits blurred behind it */
+    .enter { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; cursor: pointer; border: 0; padding: 0;
+      background: rgba(120,120,120,.55); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      font: 700 40px Montserrat, sans-serif; letter-spacing: .04em; color: #f4f4f4; transition: opacity .7s ease, visibility .7s; }
     .enter.gone { opacity: 0; visibility: hidden; }
+    @media (max-width: 600px) { .enter { font-size: 28px; } }
 
-    /* volume button, top left like guns.lol */
-    .vol { position: fixed; top: 16px; left: 16px; z-index: 10; width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 18px; color: #fff; cursor: pointer;
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      opacity: 0; transition: opacity .6s ease .4s, background .2s; }
-    .vol:hover { background: rgba(255,255,255,.16); }
-    body.in .vol { opacity: 1; }
-    .vol[hidden] { display: none; }
-
-    /* the profile: no box, floating over the video, tilting gently in 3D */
-    .stage { position: relative; z-index: 5; perspective: 1100px; width: min(100% - 32px, 560px); }
-    .profile { text-align: center; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1);
-      opacity: 0; translate: 0 18px; }
-    body.in .profile { opacity: 1; translate: 0 0; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .9s ease .15s, translate .9s cubic-bezier(.2,.8,.2,1) .15s; }
-    .avatar { width: 120px; height: 120px; border-radius: 50%; display: block; margin: 0 auto 6px; object-fit: cover;
-      box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translateZ(40px); }
-    h1 { margin: 0; font-size: 40px; font-weight: 600; line-height: 1.2; min-height: 1.2em; letter-spacing: -.01em;
-      text-shadow: 0 0 12px rgba(255,255,255,.75), 0 0 28px rgba(255,255,255,.35); transform: translateZ(30px); }
-    h1 .caret { display: inline-block; width: 2px; height: .9em; margin-left: 3px; vertical-align: -2px; background: #fff;
-      box-shadow: 0 0 8px #fff; animation: blink 1s steps(1) infinite; }
+    /* section 1 */
+    .hero { display: flex; flex-direction: column; align-items: center; gap: 46px; width: 100%; }
+    .banner { width: min(620px, 100%); aspect-ratio: 620 / 260; overflow: hidden; border-radius: 4px; background: #eee; }
+    .banner video { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.15) brightness(1.05);
+      transition: filter .6s ease; }
+    .banner:hover video { filter: none; }
+    .logo { font-size: clamp(48px, 9vw, 76px); font-weight: 700; letter-spacing: -.02em; line-height: 1; min-height: 1em; white-space: nowrap; }
+    .logo .cur { font-weight: 400; animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-    .bio { margin: 6px 0 0; font-size: 17px; font-weight: 500; text-shadow: 0 1px 8px rgba(0,0,0,.6); transform: translateZ(22px); }
-    .loc { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; opacity: .9;
-      text-shadow: 0 1px 8px rgba(0,0,0,.6); transform: translateZ(18px); }
-    .loc i { font-size: 12px; }
+    .down { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: 0; cursor: pointer; font: 500 14px Montserrat, sans-serif; letter-spacing: .04em; color: var(--soft); }
+    .down i { font-size: 14px; animation: nudge 2s ease-in-out infinite; }
+    @keyframes nudge { 50% { translate: 0 4px; } }
 
-    /* discord card */
-    .discord { display: flex; align-items: center; gap: 14px; text-align: left; width: min(100%, 370px); margin: 24px auto 0;
-      padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 12px 34px rgba(0,0,0,.28);
-      transform: translateZ(26px); transition: background .2s; }
-    .discord:hover { background: rgba(255,255,255,.12); }
-    .dav { position: relative; flex: none; width: 64px; height: 64px; }
-    .dav img { width: 64px; height: 64px; border-radius: 50%; display: block; object-fit: cover; }
-    .dav i { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; border-radius: 50%;
-      background: #f23f43; border: 3px solid rgba(40,24,18,.95); }
-    .dav i::after { content: ""; position: absolute; left: 2px; right: 2px; top: 4px; height: 4px; border-radius: 2px; background: rgba(40,24,18,.95); }
-    .dname { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 17px; font-weight: 600; }
-    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 500;
-      background: rgba(255,255,255,.1); color: #e7e7e7; }
-    .badges { display: inline-flex; gap: 4px; }
-    .badges svg { width: 18px; height: 18px; display: block; }
-    .dsub { margin-top: 3px; font-size: 13px; opacity: .78; }
-    .dsub b { font-weight: 600; opacity: 1; }
+    /* dots on the right */
+    .dots { position: fixed; right: 14px; top: 50%; translate: 0 -50%; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
+    .dots button { width: 8px; height: 8px; border-radius: 4px; border: 0; padding: 0; cursor: pointer; background: #b9b9b9; transition: height .3s ease, background .3s ease; }
+    .dots button.on { height: 22px; background: var(--ink); }
 
-    /* socials with the white glow */
-    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; margin-top: 22px; transform: translateZ(34px); }
-    .links a { width: 40px; height: 40px; display: grid; place-items: center; font-size: 29px;
-      filter: drop-shadow(0 0 5px rgba(255,255,255,.85)); transition: transform .18s ease, filter .18s ease; }
-    .links a:hover { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 10px #fff); }
-    .links svg { width: 28px; height: 28px; fill: #fff; }
+    /* section 2 */
+    .info { width: min(1150px, 100%); display: flex; flex-direction: column; gap: 32px; }
+    .card { border: 1px solid var(--line); border-radius: 26px; background: #fff; padding: 44px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+      opacity: 0; translate: 0 20px; transition: opacity .7s ease, translate .7s cubic-bezier(.2,.8,.2,1); }
+    .card.show { opacity: 1; translate: 0 0; }
+    .card + .card { transition-delay: .12s; }
+    .head { display: flex; align-items: center; gap: 24px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+    .pfp { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; flex: none; filter: grayscale(1); transition: filter .5s ease; }
+    .pfp:hover { filter: none; }
+    .head h1 { margin: 0 0 12px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+    .tagline { margin: 0 0 18px; font-size: 15px; color: var(--soft); }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14px; font-weight: 500; }
+    .meta > * { display: inline-flex; align-items: center; gap: 8px; }
+    .meta i { font-size: 17px; }
+    .meta a { transition: opacity .2s; } .meta a:hover { opacity: .55; }
+    .bio { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 48px; padding-top: 28px; font-size: 15px; line-height: 1.75; color: var(--soft); }
+    .bio p { margin: 0; }
 
-    /* tooltips, like the hover labels on guns.lol */
-    [data-tip] { position: relative; }
-    [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 4px;
-      white-space: nowrap; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #fff;
-      background: rgba(15,10,8,.88); border: 1px solid rgba(255,255,255,.12); pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; filter: none; }
-    [data-tip]:hover::after { opacity: 1; translate: -50% 0; }
-
-    /* music player, shown only when assets/song.mp3 exists */
-    .player { display: flex; align-items: center; gap: 14px; width: min(100%, 520px); margin: 26px auto 0; padding: 10px 14px;
-      border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-align: left; transform: translateZ(20px); }
+    .player { display: flex; gap: 16px; align-items: center; padding: 22px 24px; }
     .player[hidden] { display: none; }
-    .cover { flex: none; width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.12); }
+    .cover { width: 80px; height: 80px; border-radius: 8px; flex: none; object-fit: cover; background: #eee; }
     .track { flex: 1; }
-    .track b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-    .bar { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
-    .line { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); cursor: pointer; position: relative; }
-    .line i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
-    .ctrl { display: flex; gap: 12px; font-size: 16px; }
-    .ctrl button { background: none; border: 0; color: #fff; cursor: pointer; padding: 2px; font-size: 16px; }
+    .track b { display: block; font-size: 16px; font-weight: 700; }
+    .track span { display: block; font-size: 13px; color: var(--mute); margin-bottom: 8px; }
+    .row { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+    .pp { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 13px; flex: none; }
+    .skip { border: 0; background: none; cursor: pointer; font-size: 14px; color: var(--ink); padding: 0; }
+    .seek { flex: 1; height: 6px; border-radius: 3px; background: #e6e6e6; position: relative; cursor: pointer; }
+    .seek i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--ink); }
 
-    .views { position: fixed; left: 50%; bottom: 18px; z-index: 6; translate: -50% 0; display: inline-flex; align-items: center; gap: 7px;
-      font-size: 13px; opacity: 0; transition: opacity .8s ease .6s; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-    body.in .views { opacity: .85; }
+    .credit { position: absolute; bottom: 18px; left: 50%; translate: -50% 0; font-size: 12px; color: var(--mute); white-space: nowrap; }
 
-    @media (max-width: 520px) {
-      h1 { font-size: 32px; } .bio { font-size: 15px; } .avatar { width: 104px; height: 104px; }
-      .links a { font-size: 25px; width: 34px; height: 34px; } .links svg { width: 24px; height: 24px; }
-      .discord { padding: 10px 12px; } .dav, .dav img { width: 54px; height: 54px; }
+    @media (max-width: 760px) {
+      section { padding: 24px 14px; }
+      .card { padding: 26px 22px; border-radius: 20px; }
+      .head { flex-direction: column; text-align: center; gap: 16px; padding-bottom: 24px; }
+      .meta { justify-content: center; }
+      .pfp { width: 120px; height: 120px; }
+      .bio { grid-template-columns: 1fr; padding-top: 22px; font-size: 14px; line-height: 1.65; }
+      .info { gap: 18px; }
+      .cover { width: 60px; height: 60px; }
+      #info { place-items: start center; overflow-y: auto; }
+      .dots { right: 8px; }
     }
-    @media (prefers-reduced-motion: reduce) { .snow span { animation-duration: 18s !important; } }
+    @media (prefers-reduced-motion: reduce) { .snap { scroll-behavior: auto; } .down i { animation: none; } }
   </style>
 </head>
 <body>
-  <video class="bg" id="bg" autoplay muted loop playsinline preload="auto" poster="assets/bg-poster.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video>
-  <div class="shade"></div>
-  <div class="snow" id="snow" aria-hidden="true"></div>
+  <button class="enter" id="enter" type="button">click to enter</button>
 
-  <div class="enter" id="enter" role="button" tabindex="0" aria-label="Enter"><span>click to enter...</span></div>
-  <button class="vol" id="vol" type="button" aria-label="Mute" hidden><i class="fa-solid fa-volume-high"></i></button>
+  <nav class="dots" aria-label="Section navigation">
+    <button type="button" class="on" data-go="top" aria-label="Go to section 1"></button>
+    <button type="button" data-go="info" aria-label="Go to section 2"></button>
+  </nav>
 
-  <div class="stage">
-    <main class="profile" id="profile">
-      <img class="avatar" src="assets/avatar.png" alt="Vloxsin's avatar">
-      <h1><span id="name"></span><span class="caret" aria-hidden="true"></span></h1>
-      <p class="bio">If I die unknown and a virgin atleast I tried</p>
-      <div class="loc" data-tip="Location"><i class="fa-solid fa-location-dot"></i>Earth</div>
-
-      <a class="discord" href="https://discord.com/users/caulculas" target="_blank" rel="noopener">
-        <div class="dav"><img src="assets/discord.png" alt="caulculas on Discord"><i title="Do Not Disturb"></i></div>
-        <div>
-          <div class="dname">caulculas
-            <span class="tag" data-tip="Server tag"><i class="fa-solid fa-skull" style="font-size:11px"></i>xd</span>
-            <span class="badges">
-              <span data-tip="HypeSquad Bravery"><svg viewBox="0 0 24 24" aria-label="HypeSquad Bravery"><path fill="#9c84ef" d="M3 3h18v11.5L12 21 3 14.5z"/><path fill="#fff" d="M7 7.5l5 4 5-4v3.2l-5 4.3-5-4.3z"/></svg></span>
-              <span data-tip="Discord Nitro"><svg viewBox="0 0 24 24" aria-label="Discord Nitro"><circle cx="14" cy="12" r="7.5" fill="#d6e1f5"/><circle cx="14" cy="12" r="4" fill="#5865f2"/><path fill="#5865f2" d="M1.5 8h5v1.6h-5zM.5 11.2h5v1.6h-5zM1.5 14.4h5V16h-5z"/></svg></span>
-            </span>
-          </div>
-          <div class="dsub"><b>Roblox</b> player, clips on Medal</div>
-        </div>
-      </a>
-
-      <nav class="links" aria-label="Socials">
-        <a href="https://discord.com/users/caulculas" target="_blank" rel="noopener" data-tip="Discord" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
-        <a href="https://tiktok.com/@mcswight" target="_blank" rel="noopener" data-tip="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-        <a href="https://www.roblox.com/users/2040874596/profile" target="_blank" rel="noopener" data-tip="Roblox" aria-label="Roblox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 1 1 18.8 18.8 23 23 5.2 5.2 1Zm8.4 13.9-4.5-1.1 1.1-4.5 4.5 1.1-1.1 4.5Z"/></svg></a>
-        <a href="https://youtube.com/@SAMIRUL_OFFICIAL10" target="_blank" rel="noopener" data-tip="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-        <a href="https://open.spotify.com/user/316na3h7pnm6vtsso3ybllq37t6u" target="_blank" rel="noopener" data-tip="Spotify" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
-        <a href="https://snapchat.com/add/n4rph" target="_blank" rel="noopener" data-tip="Snapchat" aria-label="Snapchat"><i class="fa-brands fa-snapchat"></i></a>
-        <a href="https://youtube.com/@AUP_011" target="_blank" rel="noopener" data-tip="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-      </nav>
-
-      <div class="player" id="player" hidden>
-        <div class="cover"><i class="fa-solid fa-music"></i></div>
-        <div class="track">
-          <b id="song-title">Entropy</b>
-          <div class="bar"><span id="cur">0:00</span><div class="line" id="line"><i id="prog"></i></div><span id="dur">0:00</span></div>
-        </div>
-        <div class="ctrl">
-          <button type="button" id="back" aria-label="Restart"><i class="fa-solid fa-backward-step"></i></button>
-          <button type="button" id="pp" aria-label="Pause"><i class="fa-solid fa-pause"></i></button>
-        </div>
+  <main class="snap" id="snap">
+    <section id="top">
+      <div class="hero">
+        <div class="banner"><video id="bv" autoplay muted loop playsinline preload="auto" poster="assets/bg-poster.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video></div>
+        <div class="logo" aria-label="vloxsin"><span id="type"></span><span class="cur" aria-hidden="true">_</span></div>
       </div>
-    </main>
-  </div>
-  <div class="views" aria-hidden="true"><i class="fa-regular fa-eye"></i><span>@vloxsin</span></div>
+      <button class="down" type="button" data-go="info" aria-label="Scroll down"><i class="fa-solid fa-chevron-down"></i>scroll for information</button>
+    </section>
+
+    <section id="info">
+      <div class="info">
+        <article class="card">
+          <div class="head">
+            <img class="pfp" src="assets/avatar.png" alt="Vloxsin">
+            <div>
+              <h1>Vloxsin</h1>
+              <p class="tagline">If I die unknown and a virgin atleast I tried</p>
+              <div class="meta">
+                <span><i class="fa-solid fa-location-dot"></i>Earth</span>
+                <a href="https://guns.lol/6pod" target="_blank" rel="noopener"><i class="fa-solid fa-gun"></i>Guns.lol</a>
+                <a href="https://discord.com/users/caulculas" target="_blank" rel="noopener"><i class="fa-brands fa-discord"></i>Discord</a>
+                <a href="https://www.roblox.com/users/2040874596/profile" target="_blank" rel="noopener"><i class="fa-solid fa-cube"></i>Roblox</a>
+                <a href="https://tiktok.com/@mcswight" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok"></i>TikTok</a>
+              </div>
+            </div>
+          </div>
+          <div class="bio">
+            <p>Hi, I'm Vloxsin, also caulculas on Discord. I make Roblox games and build things on the side, from games and apps to whatever idea shows up next.</p>
+            <p>Most of my time goes into Block's Co, the Roblox dev group I run with a partner. If you want to see what we're working on, come find us on Roblox or Discord.</p>
+          </div>
+        </article>
+
+        <article class="card player" id="player" hidden>
+          <img class="cover" src="assets/avatar.png" alt="">
+          <div class="track">
+            <b id="song">Entropy</b>
+            <span id="artist">Vloxsin's pick</span>
+            <div class="row">
+              <button class="pp" id="pp" type="button" aria-label="Play"><i class="fa-solid fa-play"></i></button>
+              <button class="skip" id="skip" type="button" aria-label="Restart"><i class="fa-solid fa-forward-step"></i></button>
+              <span id="cur">0:00</span>
+              <div class="seek" id="seek" role="slider" aria-label="Seek"><i id="bar"></i></div>
+              <span id="dur">0:00</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <span class="credit">vloxsin</span>
+    </section>
+  </main>
 
   <script>
   (function () {
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var G = reduce ? 0.6 : 1;
+    var snap = document.getElementById('snap'), dots = document.querySelectorAll('.dots button');
+    document.querySelectorAll('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () { document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' }); });
+    });
 
-    // snow
-    var snow = document.getElementById('snow');
-    for (var n = 0; n < 45; n++) {
-      var s = document.createElement('span');
-      s.textContent = '❅';
-      s.style.left = Math.random() * 100 + 'vw';
-      s.style.fontSize = (7 + Math.random() * 10) + 'px';
-      s.style.opacity = (.45 + Math.random() * .5).toFixed(2);
-      s.style.animationDuration = ((7 + Math.random() * 9) / G).toFixed(1) + 's';
-      s.style.animationDelay = (-Math.random() * 16) + 's';
-      s.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
-      snow.appendChild(s);
-    }
+    // light up the right dot and fade the cards in
+    var cards = document.querySelectorAll('.card');
+    snap.addEventListener('scroll', function () {
+      var i = Math.round(snap.scrollTop / snap.clientHeight);
+      dots.forEach(function (d, n) { d.classList.toggle('on', n === i); });
+      if (i >= 1) cards.forEach(function (c) { c.classList.add('show'); });
+    }, { passive: true });
 
-    // typewriter name and tab title, like guns.lol
-    var name = 'Vloxsin', el = document.getElementById('name');
-    function typeLoop() {
-      var i = 0, dir = 1;
+    // typewriter: types, waits, deletes, types again
+    var words = ['vloxsin', 'caulculas', 'fear.moe.page'], el = document.getElementById('type');
+    function type() {
+      var w = 0, i = 0, dir = 1;
       (function step() {
-        i += dir;
-        el.textContent = name.slice(0, i);
-        document.title = '@' + (name.slice(0, i) || '​');
-        if (i >= name.length) { dir = -1; return setTimeout(step, 3200); }
-        if (i <= 0) { dir = 1; return setTimeout(step, 600); }
-        setTimeout(step, dir > 0 ? 150 : 70);
+        var word = words[w];
+        i += dir; el.textContent = word.slice(0, i);
+        if (dir > 0 && i >= word.length) { dir = -1; return setTimeout(step, 2400); }
+        if (dir < 0 && i <= 0) { dir = 1; w = (w + 1) % words.length; return setTimeout(step, 450); }
+        setTimeout(step, dir > 0 ? 130 : 60);
       })();
     }
 
-    // music: plays assets/song.mp3 if it is there, at a gentle volume
-    var audio = new Audio('assets/song.mp3');
-    audio.loop = true; audio.volume = 0.25; audio.preload = 'auto';
-    var hasSong = false, player = document.getElementById('player'), vol = document.getElementById('vol');
-    var pp = document.getElementById('pp'), prog = document.getElementById('prog'), cur = document.getElementById('cur'), dur = document.getElementById('dur');
+    // music: the card appears only if assets/song.mp3 is uploaded
+    var a = new Audio('assets/song.mp3'); a.loop = true; a.volume = 0.25; a.preload = 'auto';
+    var player = document.getElementById('player'), pp = document.getElementById('pp');
     function fmt(t) { t = Math.max(0, t | 0); return (t / 60 | 0) + ':' + ('0' + t % 60).slice(-2); }
-    audio.addEventListener('loadedmetadata', function () { hasSong = true; player.hidden = false; vol.hidden = false; dur.textContent = fmt(audio.duration); });
-    audio.addEventListener('timeupdate', function () { cur.textContent = fmt(audio.currentTime); prog.style.width = (audio.currentTime / (audio.duration || 1) * 100) + '%'; });
-    function setPP() { pp.innerHTML = audio.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>'; pp.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); }
-    audio.addEventListener('play', setPP); audio.addEventListener('pause', setPP);
-    pp.addEventListener('click', function () { audio.paused ? audio.play() : audio.pause(); });
-    document.getElementById('back').addEventListener('click', function () { audio.currentTime = 0; });
-    document.getElementById('line').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * (audio.duration || 0); });
-    vol.addEventListener('click', function () {
-      audio.muted = !audio.muted;
-      vol.innerHTML = audio.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-      vol.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+    a.addEventListener('loadedmetadata', function () { player.hidden = false; document.getElementById('dur').textContent = fmt(a.duration); });
+    a.addEventListener('timeupdate', function () {
+      document.getElementById('cur').textContent = fmt(a.currentTime);
+      document.getElementById('bar').style.width = (a.currentTime / (a.duration || 1) * 100) + '%';
     });
+    function icon() { pp.innerHTML = a.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>'; pp.setAttribute('aria-label', a.paused ? 'Play' : 'Pause'); }
+    a.addEventListener('play', icon); a.addEventListener('pause', icon);
+    pp.addEventListener('click', function () { a.paused ? a.play() : a.pause(); });
+    document.getElementById('skip').addEventListener('click', function () { a.currentTime = 0; });
+    document.getElementById('seek').addEventListener('click', function (e) { var r = this.getBoundingClientRect(); a.currentTime = (e.clientX - r.left) / r.width * (a.duration || 0); });
 
-    // enter
-    var enter = document.getElementById('enter'), entered = false;
-    function go() {
-      if (entered) return; entered = true;
-      enter.classList.add('gone'); document.body.classList.add('in');
-      document.getElementById('bg').play().catch(function () {});
-      if (hasSong || audio.readyState > 0) audio.play().catch(function () {});
-      typeLoop();
-    }
-    enter.addEventListener('click', go);
-    enter.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-
-    // depth: the background drifts and the profile tilts towards the mouse
-    var root = document.documentElement, profile = document.getElementById('profile');
-    var tx = 0, ty = 0, x = 0, y = 0;
-    addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5;
-    }, { passive: true });
-    (function frame() {
-      x += (tx - x) * .08; y += (ty - y) * .08;
-      root.style.setProperty('--mx', x.toFixed(4)); root.style.setProperty('--my', y.toFixed(4));
-      profile.style.transform = 'rotateX(' + (-y * 10 * G).toFixed(2) + 'deg) rotateY(' + (x * 12 * G).toFixed(2) + 'deg)';
-      requestAnimationFrame(frame);
-    })();
+    var enter = document.getElementById('enter'), started = false;
+    enter.addEventListener('click', function () {
+      if (started) return; started = true;
+      enter.classList.add('gone');
+      document.getElementById('bv').play().catch(function () {});
+      if (a.readyState > 0) a.play().catch(function () {});
+      type();
+    });
   })();
   </script>
 </body>
