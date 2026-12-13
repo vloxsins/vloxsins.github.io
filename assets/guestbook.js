@@ -281,6 +281,96 @@
     if (openedFrom && openedFrom.focus) try { openedFrom.focus(); } catch (e) {}
   }
 
+  /* ---------- contact: a short message emailed to the owner ---------- */
+  function ccfg() { return (Site.cfg && Site.cfg.contact) || {}; }
+  var cbox, cmsg, cSending = false, cFrom = null;
+  function csay(t, kind) { cmsg.textContent = t; cmsg.className = 'gb-msg ' + (kind || ''); }
+  function cbuild() {
+    if (cbox) return;
+    var nameI = h('input', { type: 'text', maxlength: '24', autocomplete: 'nickname', placeholder: 'Your name' });
+    var back = h('input', { type: 'text', maxlength: '80', autocomplete: 'off', placeholder: 'Email, Discord, Instagram…' });
+    var body = h('textarea', { maxlength: '1000', rows: '5', placeholder: 'What do you want to say?' });
+    var count = h('span', { class: 'gb-c', text: '0/1000' });
+    var hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', class: 'gb-hp', 'aria-hidden': 'true' });
+    cmsg = h('small', { class: 'gb-msg' });
+    var go = h('button', { type: 'submit', class: 'gb-post', disabled: true, text: 'send' });
+    function ready() { go.disabled = cSending || !nameI.value.trim() || back.value.trim().length < 3 || body.value.trim().length < 2; }
+    [nameI, back, body].forEach(function (x) { x.addEventListener('input', ready); });
+    body.addEventListener('input', function () { count.textContent = body.value.length + '/1000'; });
+    var f = h('form', { class: 'gb-form open ct-form', novalidate: true }, [
+      h('label', { class: 'gb-f' }, [h('span', null, ['name']), nameI]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['how to reply ', h('em', { text: '(only Codax sees this)' })]), back]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['message', count]), body]),
+      hp, h('div', { class: 'gb-ff' }, [cmsg, go])]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (go.disabled) return;
+      csend(nameI.value.trim(), back.value.trim(), body.value.trim(), hp.value, function (ok) {
+        if (ok) { nameI.value = ''; back.value = ''; body.value = ''; count.textContent = '0/1000'; }
+        ready();
+      });
+      ready();
+    });
+    var head = h('div', { class: 'gb-h' }, [
+      h('div', null, [h('h2', { id: 'ctTitle' }), h('p', { id: 'ctIntro' })]),
+      h('div', { class: 'gb-hb' }, [h('button', { type: 'button', class: 'gb-x', title: 'Close', 'aria-label': 'Close', onclick: cclose }, [h('i', { class: 'fa-solid fa-xmark' })])])]);
+    cbox = h('div', { class: 'gb ct', id: 'ct', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ctTitle' }, [
+      h('div', { class: 'gb-box', 'data-lenis-prevent': '' }, [head, f])]);
+    cbox.addEventListener('click', function (e) { if (e.target === cbox) cclose(); });
+    document.body.appendChild(cbox);
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && cbox.classList.contains('open')) cclose(); });
+  }
+  function csend(name, back, text, honey, done) {
+    if (honey) { csay('Sent! Thanks for reaching out.', 'ok'); return done(true); }
+    if (rude(name) || rude(back) || rude(text)) { csay('Please keep it friendly. Try different words.', 'bad'); return done(false); }
+    if (hasLink(name) || hasLink(text)) { csay('Links can\'t go in your name or message.', 'bad'); return done(false); }
+    var last = 0; try { last = +localStorage.getItem('vlox.ctsent') || 0; } catch (e) {}
+    if (Date.now() - last < 12e4) { csay('You sent one a moment ago. Try again in a couple of minutes.', 'ok'); return done(false); }
+    var key = emailKey();
+    if (!key) { csay('Messages aren\'t open right now.', 'bad'); return done(false); }
+    var body = { access_key: key, subject: 'New message from ' + name, from_name: 'Contact on ' + location.hostname,
+      name: name, 'reply to': back, message: text, sent: new Date().toUTCString(), botcheck: '' };
+    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(back)) body.replyto = back;
+    cSending = true; csay('Sending…');
+    post('https://api.web3forms.com/submit', body, 20000).then(function (j) {
+      cSending = false;
+      if (j.success === true || j.success === 'true') {
+        try { localStorage.setItem('vlox.ctsent', String(Date.now())); } catch (e) {}
+        csay('Sent! Codax will get back to you.', 'ok'); done(true);
+      } else { csay('That didn\'t send. Please try again.', 'bad'); done(false); }
+    }, function (er) {
+      cSending = false;
+      csay(er && er.name === 'AbortError' ? 'That\'s taking a while. Please try again in a minute.' : 'That didn\'t send. Check your connection and try again.', 'bad'); done(false);
+    });
+  }
+  function copen() {
+    cbuild(); var c = ccfg(); cFrom = document.activeElement;
+    $('ctTitle').textContent = c.title || 'Contact'; $('ctIntro').textContent = c.intro || '';
+    cbox.classList.add('open'); document.body.classList.add('gb-open');
+    if (Site.lenis) Site.lenis.stop();
+    setTimeout(function () { var i = cbox.querySelector('input'); if (i) i.focus(); }, 60);
+  }
+  function cclose() {
+    cbox.classList.remove('open'); document.body.classList.remove('gb-open');
+    if (Site.lenis && Site.entered && !Site.editing) Site.lenis.start();
+    if (cFrom && cFrom.focus) try { cFrom.focus(); } catch (e) {}
+  }
+  function crender() {
+    var c = ccfg(), on = c.show !== false, corner = $('corner'), label = c.label || 'contact';
+    var b = $('ctBtn');
+    if (!b) {
+      b = h('button', { type: 'button', id: 'ctBtn', class: 'gbb', onclick: copen }, [h('i', { class: 'fa-solid fa-envelope' }), h('span')]);
+      corner.appendChild(b);
+    }
+    b.querySelector('span').textContent = label;
+    b.hidden = !on || c.place === 'socials';
+    b.classList.toggle('keep', !!c.keep);
+    var m = $('meta');
+    if (m && on && c.place === 'socials' && !m.querySelector('.ct-soc')) {
+      m.appendChild(h('a', { href: '#contact', class: 'gb-soc ct-soc', title: label, 'aria-label': label,
+        onclick: function (e) { e.preventDefault(); copen(); } }, [h('i', { class: 'fa-solid fa-envelope' }), h('span', { class: 'lb', text: label })]));
+    }
+  }
+
   /* ---------- the button: bottom left, or in the socials row ---------- */
   function render() {
     var g = cfg(), on = g.show !== false, corner = $('corner');
@@ -298,6 +388,7 @@
         onclick: function (e) { e.preventDefault(); open(); } }, [h('i', { class: 'fa-solid fa-feather-pointed' }), h('span', { class: 'lb', text: g.label || 'guestbook' })]));
     }
     if (box && box.classList.contains('open')) fill();
+    crender();
   }
 
   // an approve link from the email: keep the signature on this device and open the editor at the guestbook
@@ -311,7 +402,7 @@
     if (Site.entered) go(); else { var t = setInterval(function () { if (Site.entered) { clearInterval(t); setTimeout(go, 500); } }, 300); }
   }
 
-  window.Guestbook = { api: api, render: render, open: open, sigSvg: sigSvg, readLink: readLink, queue: queue, saveQueue: saveQueue, addToQueue: addToQueue, clean: clean, fmtDate: fmtDate };
+  window.Guestbook = { api: api, render: render, open: open, contact: copen, sigSvg: sigSvg, readLink: readLink, queue: queue, saveQueue: saveQueue, addToQueue: addToQueue, clean: clean, fmtDate: fmtDate };
   if (Site.cfg) render();
   fromLink();
   addEventListener('hashchange', fromLink);

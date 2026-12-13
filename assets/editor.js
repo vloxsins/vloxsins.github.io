@@ -289,7 +289,7 @@
   var TABS = [
     ['profile', 'Profile', 'fa-user'], ['style', 'Style', 'fa-palette'], ['fonts', 'Fonts', 'fa-font'], ['gradient', 'Gradients', 'fa-droplet'],
     ['background', 'Background', 'fa-mountain-sun'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
-    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['guestbook', 'Guestbook', 'fa-feather-pointed'], ['settings', 'Settings', 'fa-gear']
+    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['guestbook', 'Guestbook & contact', 'fa-feather-pointed'], ['settings', 'Settings', 'fa-gear']
   ];
 
   function lanyardLine() {
@@ -627,6 +627,11 @@
           txt('guestbook.label', 'Button word', { ph: 'guestbook' }), txt('guestbook.title', 'Title', { ph: 'Guestbook' }),
           area('guestbook.intro', 'Line under the title', { rows: 2 }),
           chk('guestbook.keep', 'Keep the button showing when scrolling', 'Only for the bottom left spot. Otherwise it fades away with the view counter.')]),
+        group('Contact', [chk('contact.show', 'Show the contact button', 'Visitors send you a message with their name and how to reply. It comes to the inbox of the Web3Forms key in Email below.'),
+          sel('contact.place', 'Where the button goes', [['corner', 'Bottom left, next to the guestbook'], ['socials', 'In your socials row']]),
+          txt('contact.label', 'Button word', { ph: 'contact' }), txt('contact.title', 'Title', { ph: 'Contact' }),
+          area('contact.intro', 'Line under the title', { rows: 2 }),
+          chk('contact.keep', 'Keep the button showing when scrolling', 'Only for the bottom left spot. Otherwise it fades away with the view counter.')]),
         group('Show signatures to everyone', [
           note('With a guestbook server, each signature shows for everyone as soon as it passes the word check. It runs free on your Cloudflare account.'),
           h('div', { class: 'ed-row' }, [h('a', { class: 'ed-btn primary', href: 'https://deploy.workers.cloudflare.com/?url=https://github.com/vloxsins/vloxsins.github.io/tree/main/guestbook-api', target: '_blank', rel: 'noopener' }, ['Set up on Cloudflare'])]),
