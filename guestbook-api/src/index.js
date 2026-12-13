@@ -103,14 +103,14 @@ async function contact(req, env) {
   if (b.hp) return json(req, env, { ok: true });
   const name = tidy(b.name, 24), back = tidy(b.back, 80), text = String(b.text == null ? '' : b.text).replace(/[\u0000-\u0008\u000b-\u001f\u007f<>]/g, ' ').trim().slice(0, 1000);
   if (name.length < 1) return json(req, env, { ok: false, error: 'Add your name.' }, 400);
-  if (back.length < 3) return json(req, env, { ok: false, error: 'Add a way to reply to you.' }, 400);
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(back)) return json(req, env, { ok: false, error: 'Add your email so Codax can reply.' }, 400);
   if (text.length < 2) return json(req, env, { ok: false, error: 'Write a message first.' }, 400);
   if (rude(name) || rude(back) || rude(text)) return json(req, env, { ok: false, error: 'Please keep it friendly. Try different words.' }, 400);
   if (hasLink(name) || /(https?:\/\/|www\.)/i.test(text)) return json(req, env, { ok: false, error: 'Links can\'t go in your name or message.' }, 400);
   const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
   const rl = 'rc:' + (await sha(ip + '|' + (env.REPO || '')));
   if (await env.GB.get(rl)) return json(req, env, { ok: false, error: 'You sent one a moment ago. Try again in a minute or two.' }, 429);
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, back, text, t: Date.now() };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, back, text, mail: tidy(b.mail, 140), t: Date.now() };
   const all = await list(env, 'messages');
   all.unshift(msg);
   try {

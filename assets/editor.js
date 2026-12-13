@@ -723,7 +723,7 @@
           txt('guestbook.label', 'Button word', { ph: 'guestbook' }), txt('guestbook.title', 'Title', { ph: 'Guestbook' }),
           area('guestbook.intro', 'Line under the title', { rows: 2 }),
           chk('guestbook.keep', 'Keep the button showing when scrolling', 'Only for the bottom left spot. Otherwise it fades away with the view counter.')]),
-        group('Contact', [chk('contact.show', 'Show the contact button', 'Visitors send you a message with their name and how to reply. It comes to the inbox of the Web3Forms key in Email below.'),
+        group('Contact', [chk('contact.show', 'Show the contact button', 'Visitors send you a message with their name and email. It comes to the inbox of the Web3Forms key in Email below.'),
           sel('contact.place', 'Where the button goes', [['corner', 'Bottom left, next to the guestbook'], ['socials', 'In your socials row']]),
           txt('contact.label', 'Button word', { ph: 'contact' }), txt('contact.title', 'Title', { ph: 'Contact' }),
           area('contact.intro', 'Line under the title', { rows: 2 }),
@@ -754,6 +754,7 @@
                 return h('div', { class: 'ed-msg' }, [
                   h('div', { class: 'ed-msg-h' }, [h('b', { text: String(m.name || '') }), h('span', { text: String(m.back || '') }), h('small', { text: G.fmtDate(m.t) })]),
                   h('p', { text: String(m.text || '') }),
+                  m.mail ? h('small', { class: 'ed-h', text: m.mail === 'emailed' ? 'Email sent to your Web3Forms inbox' : 'Email didn\'t go: ' + m.mail.replace(/^email failed: /, '') }) : null,
                   h('div', { class: 'ed-row' }, [btn('Delete', function () {
                     fetch(server + '/messages/' + m.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token() } })
                       .then(function (r) { if (!r.ok) throw 0; status('message deleted', 'ok'); loadMsgs(); }).catch(function () { status('couldn\'t delete that one', 'bad'); });

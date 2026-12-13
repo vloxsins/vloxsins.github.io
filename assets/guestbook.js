@@ -289,7 +289,7 @@
   function cbuild() {
     if (cbox) return;
     var nameI = h('input', { type: 'text', maxlength: '24', autocomplete: 'nickname', placeholder: 'Your name' });
-    var back = h('input', { type: 'text', maxlength: '80', autocomplete: 'off', placeholder: 'Email, Discord, Instagram…' });
+    var back = h('input', { type: 'email', maxlength: '80', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com' });
     var body = h('textarea', { maxlength: '1000', rows: '5', placeholder: 'What do you want to say?' });
     var count = h('span', { class: 'gb-c', text: '0/1000' });
     // a box people never see; only bots fill it. Its name is one browsers won't autofill.
@@ -299,14 +299,14 @@
     body.addEventListener('input', function () { count.textContent = body.value.length + '/1000'; });
     var f = h('form', { class: 'gb-form open ct-form', novalidate: true }, [
       h('label', { class: 'gb-f' }, [h('span', null, ['name']), nameI]),
-      h('label', { class: 'gb-f' }, [h('span', null, ['how to reply ', h('em', { text: '(only Codax sees this)' })]), back]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['your email ', h('em', { text: '(only Codax sees this)' })]), back]),
       h('label', { class: 'gb-f' }, [h('span', null, ['message', count]), body]),
       hp, h('div', { class: 'gb-ff' }, [cmsg, go])]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault(); if (cSending) return;
       var n = nameI.value.trim(), r = back.value.trim(), t = body.value.trim();
       if (!n) { csay('Add your name first.', 'bad'); return nameI.focus(); }
-      if (r.length < 3) { csay('Add how Codax can reply to you.', 'bad'); return back.focus(); }
+      if (!EMAIL.test(r)) { csay('Add your email so Codax can reply.', 'bad'); return back.focus(); }
       if (t.length < 2) { csay('Write a message first.', 'bad'); return body.focus(); }
       go.disabled = true;
       csend(n, r, t, hp.value, function (ok) {
@@ -323,13 +323,13 @@
     document.body.appendChild(cbox);
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && cbox.classList.contains('open')) cclose(); });
   }
+  var EMAIL = /^[^@\s<>]+@[^@\s<>]+\.[a-z]{2,}$/i;
   function cmail(name, back, text) {
     var key = emailKey(); if (!key) return Promise.resolve({ ok: false, why: 'no key' });
-    var body = { access_key: key, subject: 'New message from ' + name, from_name: 'Contact on ' + location.hostname,
-      name: name, 'reply to': back, message: text, sent: new Date().toUTCString(), botcheck: '' };
-    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(back)) body.replyto = back;
+    var body = { access_key: key, subject: 'New message from ' + name + ' on ' + location.hostname, from_name: location.hostname + ' contact form',
+      name: name, email: back, replyto: back, message: text, botcheck: '' };
     return post('https://api.web3forms.com/submit', body, 20000).then(function (j) {
-      return { ok: j.success === true || j.success === 'true', why: j.message || ('status ' + j._status) };
+      return { ok: j.success === true || j.success === 'true', why: String(j.message || ('status ' + j._status)).slice(0, 120) };
     }, function (er) { return { ok: false, why: er && er.name === 'AbortError' ? 'timed out' : 'blocked or offline' }; });
   }
   function csend(name, back, text, honey, done) {
@@ -339,18 +339,20 @@
     var server = api(), key = emailKey();
     if (!server && !key) { csay('Messages aren\'t open right now.', 'bad'); return done(false); }
     cSending = true; csay('Sending…');
+    var debug = /ctdebug/.test(location.hash);
     function finish(ok, text, kind) { cSending = false; csay(text, kind || (ok ? 'ok' : 'bad')); done(ok); }
-    // saved on the guestbook server first, so a message is never lost even if the email doesn't arrive
-    var saved = server ? post(server + '/contact', { name: name, back: back, text: text, hp: '' }).then(function (j) { return j; },
-      function (er) { return { ok: false, offline: true, error: er && er.name === 'AbortError' ? 'timed out' : 'offline' }; }) : Promise.resolve(null);
-    saved.then(function (j) {
-      if (j && !j.ok && !j.offline && j._status && j._status < 500) return finish(false, j.error || 'That didn\'t send. Please try again.');
-      return cmail(name, back, text).then(function (m) {
-        if ((j && j.ok) || m.ok) return finish(true, 'Sent! Codax will get back to you.');
-        if (window.console) console.warn('contact: server', j, 'email', m);
-        finish(false, m.why === 'blocked or offline'
+    cmail(name, back, text).then(function (m) {
+      // also kept on the guestbook server, with whether the email went, so a message is never lost
+      var saved = server ? post(server + '/contact', { name: name, back: back, text: text, hp: '', mail: m.ok ? 'emailed' : 'email failed: ' + m.why }).then(function (j) { return j; },
+        function (er) { return { ok: false, offline: true }; }) : Promise.resolve(null);
+      return saved.then(function (j) {
+        var info = debug ? ' [email: ' + (m.ok ? 'ok' : 'no') + ', ' + m.why + '; saved: ' + (j ? (j.ok ? 'ok' : j.error || j._status) : 'no server') + ']' : '';
+        if (j && !j.ok && !j.offline && j._status && j._status < 500 && !m.ok) return finish(false, (j.error || 'That didn\'t send. Please try again.') + info);
+        if (m.ok || (j && j.ok)) return finish(true, 'Sent! Codax will get back to you.' + info);
+        if (window.console) console.warn('contact: email', m, 'server', j);
+        finish(false, (m.why === 'blocked or offline'
           ? 'That didn\'t send. Your connection or an ad blocker may be stopping it. Try again, or turn the blocker off here.'
-          : 'That didn\'t send (' + m.why + '). Please try again in a minute.');
+          : 'That didn\'t send (' + m.why + '). Please try again in a minute.') + info);
       });
     });
   }
