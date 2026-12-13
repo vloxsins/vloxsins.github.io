@@ -206,7 +206,7 @@
     "label": "guestbook",
     "title": "Guestbook",
     "intro": "Sign with your name and a drawn signature.",
-    "api": "",
+    "api": "https://vloxsins-github-io.caulculaslegend.workers.dev",
     "key": "523d9c4d-476a-455c-80dd-ad41aa1564cd",
     "keep": false,
     "entries": []
