@@ -223,7 +223,25 @@
     ['Booster', 'fa-solid fa-bolt', '#f47fff'], ['OG', 'fa-solid fa-crown', '#f0b232'], ['Staff', 'fa-solid fa-shield-halved', '#5865f2'],
     ['Bug hunter', 'fa-solid fa-bug', '#3ba55d'], ['Gamer', 'fa-solid fa-gamepad', '#ff6b2c'], ['Love', 'fa-solid fa-heart', '#f23f43'],
     ['Star', 'fa-solid fa-star', '#f0b232'], ['Fire', 'fa-solid fa-fire', '#ff6b2c'], ['Skull', 'fa-solid fa-skull', '#8a8a8a'],
-    ['Music', 'fa-solid fa-music', '#1db954'], ['Ghost', 'fa-solid fa-ghost', '#9aa0a6'], ['Diamond', 'fa-regular fa-gem', '#29b6f6']
+    ['Music', 'fa-solid fa-music', '#1db954'], ['Ghost', 'fa-solid fa-ghost', '#9aa0a6'], ['Diamond', 'fa-regular fa-gem', '#29b6f6'],
+    ['Owner', 'fa-solid fa-key', '#f0b232'], ['Admin', 'fa-solid fa-user-shield', '#f23f43'], ['Moderator', 'fa-solid fa-gavel', '#5865f2'],
+    ['Partner', 'fa-solid fa-handshake', '#5865f2'], ['Early supporter', 'fa-solid fa-seedling', '#3ba55d'], ['Supporter', 'fa-solid fa-hand-holding-heart', '#f47fff'],
+    ['Creator', 'fa-solid fa-video', '#ff0033'], ['Streamer', 'fa-solid fa-tower-broadcast', '#9146ff'], ['Artist', 'fa-solid fa-palette', '#ff7aa8'],
+    ['Designer', 'fa-solid fa-pen-nib', '#ff6ec4'], ['Coder', 'fa-solid fa-terminal', '#23a55a'], ['Bot', 'fa-solid fa-robot', '#5865f2'],
+    ['Legend', 'fa-solid fa-trophy', '#f0b232'], ['Champion', 'fa-solid fa-medal', '#f5c542'], ['Number one', 'fa-solid fa-ranking-star', '#f0b232'],
+    ['Rich', 'fa-solid fa-sack-dollar', '#23a55a'], ['Rocket', 'fa-solid fa-rocket', '#ff6b2c'], ['Lightning', 'fa-solid fa-bolt-lightning', '#facc15'],
+    ['Sparkles', 'fa-solid fa-wand-magic-sparkles', '#c77dff'], ['Moon', 'fa-solid fa-moon', '#c3b8ff'], ['Sun', 'fa-solid fa-sun', '#facc15'],
+    ['Snow', 'fa-solid fa-snowflake', '#7dd3fc'], ['Clover', 'fa-solid fa-clover', '#22c55e'], ['Infinity', 'fa-solid fa-infinity', '#a855f7'],
+    ['Ninja', 'fa-solid fa-user-ninja', '#3a3a3a'], ['Astronaut', 'fa-solid fa-user-astronaut', '#94a3b8'], ['Dragon', 'fa-solid fa-dragon', '#ef4444'],
+    ['Cat', 'fa-solid fa-cat', '#f59e0b'], ['Dog', 'fa-solid fa-dog', '#b45309'], ['Spider', 'fa-solid fa-spider', '#3a3a3a'],
+    ['Headphones', 'fa-solid fa-headphones', '#1db954'], ['Camera', 'fa-solid fa-camera', '#64748b'], ['Book', 'fa-solid fa-book', '#8a5a2b'],
+    ['Student', 'fa-solid fa-graduation-cap', '#0ea5e9'], ['Australia', 'fa-solid fa-earth-oceania', '#0ea5e9'], ['Anchor', 'fa-solid fa-anchor', '#0a2540'],
+    ['Bomb', 'fa-solid fa-bomb', '#3a3a3a'], ['Eye', 'fa-solid fa-eye', '#a855f7'], ['Chess', 'fa-solid fa-chess-knight', '#64748b'],
+    ['Pizza', 'fa-solid fa-pizza-slice', '#f59e0b'], ['Coffee', 'fa-solid fa-mug-hot', '#8a5a2b'], ['Gift', 'fa-solid fa-gift', '#ef4444'],
+    ['Discord', 'fa-brands fa-discord', '#5865f2'], ['Nitro', 'fa-solid fa-circle-nodes', '#f47fff'], ['Roblox', 'svg:roblox', '#ffffff'],
+    ['YouTube', 'fa-brands fa-youtube', '#ff0033'], ['TikTok', 'fa-brands fa-tiktok', '#ffffff'], ['Twitch', 'fa-brands fa-twitch', '#9146ff'],
+    ['Spotify', 'fa-brands fa-spotify', '#1db954'], ['Steam', 'fa-brands fa-steam', '#66c0f4'], ['Xbox', 'fa-brands fa-xbox', '#107c10'],
+    ['PlayStation', 'fa-brands fa-playstation', '#0070d1'], ['Minecraft', 'fa-solid fa-cubes', '#5d9b3a'], ['Apple', 'fa-brands fa-apple', '#a3a3a3']
   ];
   var PRESETS = {
     light: { bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b' },
@@ -269,10 +287,9 @@
     ['phone', 'Phone'], ['email', 'Email'], ['website', 'Website'], ['link', 'Link'], ['custom', 'Custom icon']];
 
   var TABS = [
-    ['profile', 'Profile', 'fa-user'], ['picture', 'Picture', 'fa-circle-user'], ['banner', 'Banner', 'fa-image'], ['theme', 'Theme', 'fa-palette'],
-    ['gradient', 'Gradient', 'fa-droplet'], ['fonts', 'Fonts', 'fa-font'], ['wallpaper', 'Wallpaper', 'fa-mountain-sun'],
-    ['tab', 'Tab', 'fa-window-maximize'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
-    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['more', 'More', 'fa-sliders'], ['publish', 'Publish', 'fa-cloud-arrow-up']
+    ['profile', 'Profile', 'fa-user'], ['style', 'Style', 'fa-palette'], ['fonts', 'Fonts', 'fa-font'], ['gradient', 'Gradients', 'fa-droplet'],
+    ['background', 'Background', 'fa-mountain-sun'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
+    ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['settings', 'Settings', 'fa-gear']
   ];
 
   function lanyardLine() {
@@ -283,29 +300,106 @@
     return 'Paste your Discord user ID to make the site follow your Discord.';
   }
 
+  /* a font picker that shows every font in its own letters */
+  var previews = false;
+  function loadPreviews() {
+    if (previews) return; previews = true;
+    for (var i = 0; i < FONTS.length; i += 25) {
+      document.head.appendChild(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?' +
+        FONTS.slice(i, i + 25).map(function (f) { return 'family=' + f.replace(/ /g, '+'); }).join('&') + '&display=swap' }));
+    }
+  }
+  function fontPick(path, label, empty) {
+    var cur = get(path) || '', pop = null;
+    var face = function (f) { return f ? '"' + f + '", Montserrat, sans-serif' : ''; };
+    var shown = h('span', { class: 'ed-fp-v', text: cur || empty || 'Montserrat' }); shown.style.fontFamily = face(cur);
+    var b = h('button', { type: 'button', class: 'ed-fp', onclick: function () { if (pop) shut(); else openList(); } }, [shown, h('i', { class: 'fa-solid fa-chevron-down' })]);
+    var wrap = h('div', { class: 'ed-f' }, [h('span', { class: 'ed-l', text: label }), b]);
+    function openList() {
+      loadPreviews();
+      var q = h('input', { type: 'text', placeholder: 'Search fonts', oninput: function () {
+        var v = q.value.toLowerCase().trim();
+        [].forEach.call(ul.children, function (o) { o.hidden = !!v && o.dataset.f.indexOf(v) < 0; });
+      } });
+      var ul = h('div', { class: 'ed-fl' }, (empty ? [''] : []).concat(FONTS).map(function (f) {
+        var o = h('button', { type: 'button', class: 'ed-fo' + (f === cur ? ' on' : ''), 'data-f': (f || empty).toLowerCase(), onclick: function () {
+          set(path, f); cur = f; changed(); shown.textContent = f || empty; shown.style.fontFamily = face(f); shut();
+          if (wrap.onpick) wrap.onpick(f);
+        } }, [h('span', { text: f || empty }), f ? h('small', { text: 'Aa 123' }) : null]);
+        o.style.fontFamily = face(f);
+        return o;
+      }));
+      pop = h('div', { class: 'ed-fpop' }, [q, ul]);
+      wrap.appendChild(pop); b.classList.add('open');
+      setTimeout(function () {
+        var on = ul.querySelector('.on'); if (on) ul.scrollTop = on.offsetTop - ul.clientHeight / 2;
+        if (window.matchMedia && matchMedia('(pointer: fine)').matches) q.focus();
+      }, 0);
+    }
+    function shut() { if (pop) pop.remove(); pop = null; b.classList.remove('open'); }
+    return wrap;
+  }
+
+  /* gradients */
+  function swatches(path, after) {
+    return h('div', { class: 'ed-presets ed-grads' + (path === 'theme.grad' ? '' : ' mini') }, GRADS.map(function (g) {
+      return h('button', { type: 'button', title: g[0], style: 'background:linear-gradient(135deg,' + g.slice(1).filter(Boolean).join(',') + ');color:#fff', onclick: function () {
+        var cur = get(path) || {}; cur.a = g[1]; cur.b = g[2]; cur.c = g[3] || ''; set(path, cur); changed(); if (after) after(); draw();
+      } }, [path === 'theme.grad' ? g[0] : '']);
+    }));
+  }
+  function partGrad(x) {
+    var k = x[0], p = 'theme.tg.' + k, c = get(p) || {}, use = c.use === 'main' || c.use === 'own' ? c.use : '';
+    var seg = h('div', { class: 'ed-seg' }, [['', 'Off'], ['main', 'Main'], ['own', 'Own']].map(function (o) {
+      return h('button', { type: 'button', class: use === o[0] ? 'on' : '', onclick: function () {
+        var cur = get(p) || {}; cur.use = o[0];
+        if (o[0] === 'own' && !cur.a) { var g = get('theme.grad') || {}; cur.a = g.a; cur.b = g.b; cur.c = g.c || ''; cur.angle = g.angle == null ? 135 : g.angle; cur.move = !!g.animate; }
+        set(p, cur); changed(); draw();
+      } }, [o[1]]);
+    }));
+    var sw = h('span', { class: 'ed-pgs' });
+    if (use) sw.style.background = Site.grad(use === 'own' ? c : get('theme.grad')).plain;
+    var kids = [h('div', { class: 'ed-pg-h' }, [sw, h('b', { text: x[1] }), seg])];
+    if (use === 'own') kids.push(h('div', { class: 'ed-pg-own' }, [swatches(p), col(p + '.a', 'First colour'), col(p + '.b', 'Second colour'), colOpt(p + '.c', 'Third colour'),
+      rng(p + '.angle', 'Direction', 0, 360, 5, '°'), chk(p + '.move', 'Make it move')]));
+    return h('div', { class: 'ed-pg' + (use === 'own' ? ' open' : '') }, kids);
+  }
+
+  var openSticker = -1;
+  function addSticker(src) {
+    var arr = get('stickers') || [];
+    arr.push({ src: src, section: 'info', x: 50, y: 50, size: 130, rot: 0, opacity: 1, anim: 'float', back: false });
+    set('stickers', arr); changed();
+    place(arr.length - 1, true);
+  }
+  // hide the editor, let him point at the spot, then bring it back with that sticker open
+  function place(i, isNew) {
+    panel.classList.add('min', 'placing-now');
+    Site.placeSticker(i, function (ok) {
+      panel.classList.remove('min', 'placing-now');
+      if (!ok && isNew) get('stickers').splice(i, 1);
+      openSticker = ok ? i : openSticker;
+      changed('stickers'); tab = 'stickers'; draw();
+      status(ok ? 'sticker placed, change it below or drag it on the page' : 'placing cancelled', ok ? '' : 'warn');
+      if (ok && dirty) setTimeout(function () { status('unpublished changes', 'warn'); }, 2500);
+    });
+  }
+
   var pages = {
     profile: function () {
       var ly = h('small', { class: 'ed-h', text: lanyardLine() });
       Site.onPresence = function () { ly.textContent = lanyardLine(); };
       return [
-        group('Layout', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card'], ['bubble', 'Card with your Discord status as a thought bubble']]),
-          note('Long card hides the Discord status panel and puts other widgets under the card.')]),
         group('Name', [txt('profile.name', 'Display name'),
           chk('profile.nameLock', 'Lock name', 'On: always shows the name above. Off: shows your Discord display name and changes with it.')]),
         group('About', [txt('profile.tagline', 'Description'), txt('profile.location', 'Location', { hint: 'Leave empty to hide it.' }),
           h('span', { class: 'ed-l', text: 'Bio paragraphs' }),
           list('profile.bio', function (p) { var i = h('textarea', { rows: 3, oninput: function () { set(p, i.value); changed(); } }); i.value = get(p) || ''; return [i]; }, [['Add paragraph', '']])]),
-        group('Big name on the first screen', [area('hero.words', 'Typing words', { lines: true, hint: 'One per line. They type and delete in a loop.' }), txt('hero.cue', 'Scroll hint')]),
-        group('Discord', [txt('discordId', 'Discord user ID', { part: 'discord' }), ly])
-      ];
-    },
-    picture: function () {
-      return [
         group('Profile picture', [
           chk('profile.avatarLock', 'Lock picture', 'On: keeps the picture below even when you change it on Discord. Off: follows your Discord picture live.', null, draw),
           media('profile.avatarUrl', 'Locked picture', { lock: 'profile.avatarLock', hint: 'Pictures and GIFs work.' }),
           btn('Use my current Discord picture', function () { snapshot(Site.discordAvatar(512), 'profile.avatarUrl', 'profile.avatarLock'); }),
-          chk('theme.grayscalePfp', 'Black and white until hovered')]),
+          chk('theme.grayscalePfp', 'Black and white until hovered'), chk('profile.statusDot', 'Show online status dot', 'Green, yellow, red or grey from Discord.')]),
         group('Decoration', [
           chk('profile.decoShow', 'Show decoration'),
           chk('profile.decoLock', 'Lock decoration', 'On: uses the picture below instead of your Discord decoration. Leave it empty to show none.'),
@@ -315,19 +409,46 @@
             if (!d) return status('you have no Discord decoration right now', 'bad');
             snapshot('https://cdn.discordapp.com/avatar-decoration-presets/' + d.asset + '.png?size=240&passthrough=true', 'profile.decoUrl', 'profile.decoLock');
           })]),
-        group('Status', [chk('profile.statusDot', 'Show online status dot', 'Green, yellow, red or grey from Discord.')])
+        group('Big name on the first screen', [area('hero.words', 'Typing words', { lines: true, hint: 'One per line. They type and delete in a loop.' }), txt('hero.cue', 'Scroll hint')]),
+        group('Discord', [txt('discordId', 'Discord user ID', { part: 'discord' }), ly]),
+        viewsGroup()
       ];
     },
-    banner: function () {
+    style: function () {
+      var row = h('div', { class: 'ed-presets' }, Object.keys(PRESETS).map(function (k) {
+        var p = PRESETS[k];
+        return h('button', { type: 'button', title: k, class: get('theme.preset') === k ? 'on' : '', style: 'background:' + p.bg + ';color:' + p.ink + ';border-color:' + p.line, onclick: function () {
+          Object.keys(p).forEach(function (c) { Site.cfg.theme[c] = p[c]; }); Site.cfg.theme.preset = k; changed(); draw();
+        } }, [h('i', { style: 'background:' + p.accent }), k]);
+      }));
       return [
-        group('Banner', [chk('hero.show', 'Show the first screen'),
-          chk('hero.bannerLock', 'Lock banner', 'On: shows the banner below. Off: uses your profile picture and changes with it.'),
-          media('hero.bannerUrl', 'Banner picture or video', { lock: 'hero.bannerLock', hint: 'Picture, GIF, or an MP4 or WebM video.' }),
-          chk('hero.halftone', 'Halftone dots effect')]),
-        note('The page background, live wallpapers and video wallpapers are in the Wallpaper tab.')
+        group('Layout', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card, widgets next to the music'], ['bubble', 'Card with your Discord status as a thought bubble']]),
+          note('Your profile, music player, widgets and the designed by button share the second screen when they fit. When they don\'t, the music and widgets get a third screen.')]),
+        group('Theme', [row]),
+        group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),
+          col('theme.mute', 'Faded text'), col('theme.line', 'Lines'), col('theme.accent', 'Accent')]),
+        group('Shape', [rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'), chk('theme.dots', 'Screen dots on the right')])
       ];
     },
-    wallpaper: function () {
+    fonts: function () {
+      return [
+        group('Fonts', [note('Tap a box to see every font written in its own style. All are free Google Fonts and load for visitors by themselves.'),
+          fontPick('theme.font', 'Whole page'), fontPick('theme.fontName', 'Your name and the big typing text', 'Same as the page'),
+          fontPick('theme.fontMsg', 'Messages: description, bio, status and lyrics', 'Same as the page'),
+          fontPick('theme.fontWidgets', 'Widgets and the music player', 'Same as the page'), fontPick('theme.fontSocials', 'Socials', 'Same as the page')])
+      ];
+    },
+    gradient: function () {
+      var g = get('theme.grad') || {};
+      var prev = h('div', { class: 'ed-gprev' }); prev.style.background = Site.grad(g).plain;
+      return [
+        group('Main gradient', [swatches('theme.grad'), prev, col('theme.grad.a', 'First colour'), col('theme.grad.b', 'Second colour'), colOpt('theme.grad.c', 'Third colour (optional)'),
+          rng('theme.grad.angle', 'Direction', 0, 360, 5, '°'), chk('theme.grad.animate', 'Make it move', 'The colours slowly shift back and forth.')]),
+        group('Gradient on each text', [note('Off keeps the normal colour. Main uses the gradient above. Own gives that text its own colours.')].concat(Site.textParts.map(partGrad))),
+        group('Gradient on other parts', [chk('theme.gradBg', 'Page background'), chk('theme.gradBorder', 'Card borders'), chk('theme.gradButtons', 'Play buttons and the credit button')])
+      ];
+    },
+    background: function () {
       var walls = h('div', { class: 'ed-presets' }, WALLS.map(function (w) {
         return h('button', { type: 'button', class: (get('theme.wallpaper') || 'none') === w[0] ? 'on' : '', onclick: function () { set('theme.wallpaper', w[0]); changed(); draw(); } }, [h('i', { class: 'fa-solid ' + w[2] }), w[1]]);
       }));
@@ -335,61 +456,17 @@
         return h('button', { type: 'button', class: (get('theme.effect') || 'none') === w[0] ? 'on' : '', onclick: function () { set('theme.effect', w[0]); changed(); draw(); } }, [h('i', { class: 'fa-solid ' + w[2] }), w[1]]);
       }));
       return [
-        group('Live wallpaper', [note('Moving backgrounds drawn on the page. They use your gradient colours from the Gradient tab.'), walls,
+        group('Banner', [chk('hero.show', 'Show the first screen'),
+          chk('hero.bannerLock', 'Lock banner', 'On: shows the banner below. Off: uses your profile picture and changes with it.'),
+          media('hero.bannerUrl', 'Banner picture or video', { lock: 'hero.bannerLock', hint: 'Picture, GIF, or an MP4 or WebM video.' }),
+          chk('hero.halftone', 'Halftone dots effect')]),
+        group('Live wallpaper', [note('Moving backgrounds drawn on the page, in your main gradient\'s colours.'), walls,
           rng('theme.wallSpeed', 'Speed', 0.2, 3, 0.1, 'x')]),
         group('Picture or video wallpaper', [media('theme.bgImage', 'Picture, GIF or video', { ph: 'upload, or paste a picture, MP4 or YouTube link', hint: 'MP4 and WebM uploads play muted on a loop. A YouTube link plays muted behind the page. Leave empty for none.' }),
           rng('theme.bgDim', 'Darken', 0, 90, 1, '%'), rng('theme.bgBlur', 'Blur', 0, 40, 1, 'px'),
           chk('theme.glass', 'Glass cards', 'See-through blurred cards, looks best with a wallpaper.')]),
         group('Falling and floating effects', [fxs])
       ];
-    },
-    gradient: function () {
-      var row = h('div', { class: 'ed-presets ed-grads' }, GRADS.map(function (g) {
-        return h('button', { type: 'button', title: g[0], style: 'background:linear-gradient(135deg,' + g.slice(1).filter(Boolean).join(',') + ');color:#fff', onclick: function () {
-          set('theme.grad.a', g[1]); set('theme.grad.b', g[2]); set('theme.grad.c', g[3] || ''); changed(); draw();
-        } }, [g[0]]);
-      }));
-      var g = get('theme.grad') || {};
-      var prev = h('div', { class: 'ed-gprev', style: 'background:linear-gradient(' + (+g.angle || 0) + 'deg,' + [g.a, g.b, g.c].filter(Boolean).join(',') + ')' });
-      return [
-        group('Pick a gradient', [row, prev]),
-        group('Your colours', [col('theme.grad.a', 'First colour'), col('theme.grad.b', 'Second colour'), colOpt('theme.grad.c', 'Third colour (optional)'),
-          rng('theme.grad.angle', 'Direction', 0, 360, 5, '°'), chk('theme.grad.animate', 'Make it move', 'The colours slowly shift back and forth.')]),
-        group('Use the gradient on', [chk('theme.gradBg', 'Page background'), chk('theme.gradName', 'Your name and the big typing text'),
-          chk('theme.gradSocials', 'Social icons'), chk('theme.gradBadges', 'Badges'), chk('theme.gradBorder', 'Card borders'), chk('theme.gradButtons', 'Play and credit buttons')])
-      ];
-    },
-    fonts: function () {
-      var all = FONTS.map(function (f) { return [f, f]; }), opt = [['', 'Same as the page']].concat(all);
-      return [
-        group('Fonts', [note('Every font is free from Google Fonts and loads for visitors automatically.'),
-          sel('theme.font', 'Whole page', all), sel('theme.fontName', 'Your name and the big typing text', opt), sel('theme.fontMsg', 'Messages: description, bio, status and lyrics', opt),
-          sel('theme.fontWidgets', 'Widgets and the music player', opt), sel('theme.fontSocials', 'Socials', opt)]),
-        group('Preview', [h('div', { class: 'ed-fprev', style: 'font-family:"' + (get('theme.fontName') || get('theme.font')) + '"' }, ['Vloxsin']),
-          h('p', { class: 'ed-fprev2', style: 'font-family:"' + (get('theme.fontMsg') || get('theme.font')) + '"', text: 'If I die unknown and a virgin atleast I tried' })])
-      ];
-    },
-    theme: function () {
-      var row = h('div', { class: 'ed-presets' }, Object.keys(PRESETS).map(function (k) {
-        var p = PRESETS[k];
-        return h('button', { type: 'button', title: k, style: 'background:' + p.bg + ';color:' + p.ink + ';border-color:' + p.line, onclick: function () {
-          Object.keys(p).forEach(function (c) { Site.cfg.theme[c] = p[c]; }); Site.cfg.theme.preset = k; changed(); draw();
-        } }, [h('i', { style: 'background:' + p.accent }), k]);
-      }));
-      return [
-        group('Presets', [row]),
-        group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),
-          col('theme.mute', 'Faded text'), col('theme.line', 'Lines'), col('theme.accent', 'Accent')]),
-        group('Style', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card'], ['bubble', 'Card with your Discord status as a thought bubble']]),
-          note('Long card hides the Discord status panel and puts other widgets under the card.'), rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'),
-          chk('theme.dots', 'Section dots on the right')]),
-        group('Enter screen', [chk('enter.show', 'Show "click to enter"', 'Clicking it also starts the music.'), txt('enter.text', 'Enter text')])
-      ];
-    },
-    tab: function () {
-      return [group('Browser tab', [txt('tab.title', 'Tab title'), chk('tab.typing', 'Typing animation in the tab'),
-        chk('tab.iconLock', 'Lock tab icon', 'On: uses the icon below. Off: uses your Discord picture, rounded, and changes with it.'),
-        media('tab.iconUrl', 'Tab icon', { lock: 'tab.iconLock', hint: 'A small square picture works best.' })])];
     },
     links: function () {
       var quick = ['youtube', 'tiktok', 'instagram', 'x', 'discord', 'roblox', 'twitch', 'spotify', 'github', 'steam', 'snapchat', 'guns'].map(function (k) {
@@ -399,28 +476,36 @@
       quick.push(['+ Other', { type: 'link', label: '', url: '' }]);
       return [
         group('Look', [sel('socials.style', 'Style', [['chips', 'Logo and name'], ['icons', 'Logos only'], ['pills', 'Logo and name in bubbles'], ['big', 'Big tiles']]),
-          sel('socials.color', 'Logo colour', [['ink', 'Black (your text colour)'], ['brand', 'Each app\'s own colour'], ['custom', 'One colour I pick'], ['gradient', 'My gradient']], null, draw),
+          sel('socials.color', 'Logo colour', [['ink', 'Black (your text colour)'], ['brand', 'Each app\'s own colour'], ['custom', 'One colour I pick'], ['gradient', 'My main gradient']], null, draw),
           get('socials.color') === 'custom' ? col('socials.custom', 'Colour') : null,
           rng('socials.size', 'Logo size', 12, 40, 1, 'px'),
-          note('Fonts for socials are in the Fonts tab. You can also give one social its own colour or font below.')]),
-        group('Your socials', [note('Add as many as you like, even several YouTube or TikTok accounts. Drag order with the arrows.'),
+          note('A gradient on the social names is in Gradients. One social can also have its own colour or font below.')]),
+        group('Your socials', [note('Add as many as you like, even several YouTube or TikTok accounts. Change the order with the arrows.'),
           list('links', function (p, it) {
             return [sel(p + '.type', 'App', LINKS, null, draw), txt(p + '.label', 'Name shown', { ph: 'like @vloxsins' }), txt(p + '.url', 'Link', { ph: 'https://…' }),
               it.type === 'custom' ? txt(p + '.icon', 'Icon', { ph: 'fa-brands fa-whatsapp', hint: 'Any Font Awesome icon name.' }) : null,
-              colOpt(p + '.color', 'Own colour (optional)'),
-              sel(p + '.font', 'Own font (optional)', [['', 'Same as the other socials']].concat(FONTS.map(function (f) { return [f, f]; })))];
+              colOpt(p + '.color', 'Own colour (optional)'), fontPick(p + '.font', 'Own font (optional)', 'Same as the other socials')];
           }, quick, 'No socials yet.')])
       ];
     },
     badges: function () {
-      var adders = BADGES.map(function (b) { return ['+ ' + b[0], { label: b[0], icon: b[1], color: b[2], show: true }]; });
-      adders.push(['+ Picture badge', { label: 'Badge', icon: '', color: '', show: true }]);
-      return [group('Badges next to your name', [list('badges', function (p, it) {
-        var isImg = it.icon != null && !/^fa-/.test(it.icon);
-        return [chk(p + '.show', 'Show'), txt(p + '.label', 'Name (shows on hover)'),
-          isImg ? media(p + '.icon', 'Badge picture') : sel(p + '.icon', 'Icon', BADGES.map(function (b) { return [b[1], b[0]]; }).concat([[it.icon, 'Current']])),
-          isImg ? null : col(p + '.color', 'Colour')];
-      }, adders, 'No badges.')])];
+      var gal = h('div', { class: 'ed-bgal' }, BADGES.map(function (b) {
+        var n = h('button', { type: 'button', title: 'Add ' + b[0], style: 'color:' + b[2], onclick: function () {
+          set('badges', (get('badges') || []).concat([{ label: b[0], icon: b[1], color: b[2], show: true }])); changed(); draw();
+          status(b[0] + ' badge added', 'ok');
+        } }, [Site.iconNode(b[1]), h('small', { text: b[0] })]);
+        return n;
+      }));
+      return [
+        group('Add a badge', [note('Tap one to put it next to your name. Visitors see its name when they hover it.'), gal,
+          btn('+ Badge with my own picture', function () { set('badges', (get('badges') || []).concat([{ label: 'Badge', icon: '', color: '', show: true }])); changed(); draw(); })]),
+        group('Your badges', [list('badges', function (p, it) {
+          var isImg = it.icon != null && !/^(fa-|svg:)/.test(it.icon);
+          return [chk(p + '.show', 'Show'), txt(p + '.label', 'Name (shows on hover)'),
+            isImg ? media(p + '.icon', 'Badge picture') : sel(p + '.icon', 'Icon', BADGES.map(function (b) { return [b[1], b[0]]; }).concat([[it.icon, 'Current']]), null, draw),
+            isImg ? null : col(p + '.color', 'Colour')];
+        }, [], 'No badges yet. Tap one above.')])
+      ];
     },
     music: function () {
       return [
@@ -428,6 +513,8 @@
           sel('music.mode', 'What it plays', [['live', 'Follow my Spotify, play my songs when I\'m not listening'], ['locked', 'Lock to my songs, ignore Spotify']], 'mode'),
           chk('music.lyrics', 'Synced lyrics', null, 'lyrics'), chk('music.autoplay', 'Start my songs when someone enters'), chk('music.shuffle', 'Shuffle my songs'),
           rng('music.volume', 'Volume', 0, 1, 0.05, '')]),
+        group('Spotify\'s own bar', [sel('music.embedBar', 'Spotify\'s grey player bar', [['auto', 'Show it only if a browser won\'t start the song'], ['hide', 'Never show it']], 'mode'),
+          note('Hidden, your own play button still plays the song. Spotify playlists and albums always need Spotify\'s bar, single songs don\'t.')]),
         group('My songs', [note('Paste Spotify song links, a playlist or album, or upload an MP3. Spotify plays full songs only for visitors signed in to Spotify, everyone else gets a 30 second preview. MP3s always play in full.'),
           list('music.queue', function (p, it) {
             return [media(p + '.url', 'Spotify link or song file', { audio: true, accept: 'audio/*', part: 'music', ph: 'https://open.spotify.com/track/…',
@@ -446,8 +533,8 @@
     widgets: function () {
       var types = [['Discord status', { type: 'discord', showActivity: true }], ['Clock', { type: 'clock', title: 'local time', tz: 'Australia/Sydney' }],
         ['Text', { type: 'text', title: 'Title', text: '' }], ['Link button', { type: 'link', title: 'My game', text: '', url: '', icon: 'fa-solid fa-gamepad' }],
-        ['Picture', { type: 'image', src: '', url: '' }], ['YouTube video', { type: 'video', url: '' }]];
-      return [group('Side widgets', [note('Widgets sit beside your profile card on big screens and under it on phones.'), list('widgets', function (p, w) {
+        ['Picture', { type: 'image', src: '', url: '' }], ['YouTube video', { type: 'video', url: '', mode: 'cover', btnStyle: 'pill' }]];
+      return [group('Widgets', [note('With the long layout, widgets sit next to the music player. With the other layouts they sit beside your profile card.'), list('widgets', function (p, w) {
         var head = h('b', { class: 'ed-wt', text: ({ discord: 'Discord status', clock: 'Clock', text: 'Text', link: 'Link button', image: 'Picture', video: 'YouTube video' })[w.type] || w.type });
         switch (w.type) {
           case 'discord': return [head, txt(p + '.title', 'Title when offline'), chk(p + '.showActivity', 'Show what I\'m playing')];
@@ -455,48 +542,49 @@
           case 'text': return [head, txt(p + '.title', 'Title'), area(p + '.text', 'Text')];
           case 'link': return [head, txt(p + '.title', 'Title'), txt(p + '.text', 'Small text'), txt(p + '.url', 'Link'), txt(p + '.icon', 'Icon', { hint: 'Font Awesome name, like fa-brands fa-discord.' })];
           case 'image': return [head, media(p + '.src', 'Picture or GIF'), txt(p + '.url', 'Link when clicked (optional)')];
-          case 'video': return [head, txt(p + '.url', 'YouTube link')];
+          case 'video': return [head].concat(videoFields(p, w));
         }
         return [head];
       }, types.map(function (t) { return ['+ ' + t[0], t[1]]; }), 'No widgets.')])];
     },
     stickers: function () {
-      function rand() { return { section: Math.random() < .5 ? 'top' : 'info', x: +(5 + Math.random() * 90).toFixed(1), y: +(8 + Math.random() * 84).toFixed(1), rot: Math.round(Math.random() * 50 - 25) }; }
-      return [group('Stickers', [note('Stickers are pictures or GIFs you can place anywhere on the page. While the editor is open, drag them around on the page.'),
-        h('div', { class: 'ed-row' }, [btn('Add one at a random spot', function () {
-          set('stickers', (get('stickers') || []).concat([Object.assign({ src: '', size: 110, opacity: 1, back: false, float: true }, rand())])); changed(); draw();
-        }), btn('Scatter all randomly', function () { (get('stickers') || []).forEach(function (st) { Object.assign(st, rand()); }); changed(); draw(); })]),
-        list('stickers', function (p) {
-          return [media(p + '.src', 'Sticker picture or GIF'), sel(p + '.section', 'On', [['info', 'Profile screen'], ['top', 'First screen']]),
-            rng(p + '.size', 'Size', 20, 500, 1, 'px'), rng(p + '.rot', 'Rotation', -180, 180, 1, '°'), rng(p + '.opacity', 'Opacity', 0.1, 1, 0.05, ''),
-            rng(p + '.x', 'Left to right', 0, 100, 0.5, '%'), rng(p + '.y', 'Top to bottom', 0, 100, 0.5, '%'),
-            chk(p + '.back', 'Behind the cards'), chk(p + '.float', 'Float up and down'), chk(p + '.spin', 'Spin slowly'), chk(p + '.hide', 'Hide on phones')];
-        }, [['Add sticker', { src: '', section: 'info', x: 15, y: 20, size: 120, rot: -8, opacity: 1, back: false, float: true }]], 'No stickers yet.')])];
+      var file = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function () {
+        var f = file.files[0]; file.value = ''; if (!f) return;
+        stage(f).then(addSticker, function () {});
+      } });
+      var link = h('input', { type: 'text', placeholder: 'or paste a picture or GIF link' });
+      var arr = get('stickers') || [];
+      return [
+        group('Add a sticker', [note('Pick a picture, then move your mouse over the page and click where it goes. Before you click, the buttons at the bottom make it bigger, smaller or turn it.'),
+          h('div', { class: 'ed-row' }, [btn('Upload a picture and place it', function () { file.click(); }, 'primary'), file]),
+          h('div', { class: 'ed-media' }, [link, h('button', { type: 'button', class: 'ed-b wide', onclick: function () {
+            var v = link.value.trim(); if (!Site.safeSrc(v)) return status('paste a picture link that starts with https://', 'bad'); addSticker(v);
+          } }, ['Place'])])]),
+        group('Your stickers', [arr.length ? note('Tap a sticker to change it. On the page you can also drag it, and clicking it opens it here.') : null,
+          list('stickers', function (p, s, i) {
+            var open = openSticker === i, a = s.anim || (s.spin ? 'spin' : s.float ? 'float' : 'none');
+            var sum = h('button', { type: 'button', class: 'ed-sum' + (open ? ' on' : ''), onclick: function () { openSticker = open ? -1 : i; draw(); } }, [
+              Site.safeSrc(s.src) ? h('img', { src: Site.safeSrc(s.src), alt: '' }) : h('i', { class: 'fa-regular fa-image' }),
+              h('span', { text: ({ top: 'First screen', more: 'Music screen' })[s.section] || 'Profile screen' }), h('i', { class: 'fa-solid fa-chevron-' + (open ? 'up' : 'down') })]);
+            if (!open) return [sum];
+            return [sum, h('div', { class: 'ed-row' }, [btn('Move it with the mouse', function () { place(i, false); }), btn('Copy it', function () {
+              var c = clone(s); c.x = Math.min(95, (+c.x || 50) + 6); c.y = Math.min(95, (+c.y || 50) + 6); arr.splice(i + 1, 0, c); openSticker = i + 1; changed(); draw();
+            })]),
+              media(p + '.src', 'Picture or GIF'),
+              rng(p + '.size', 'Size', 20, 600, 1, 'px'), rng(p + '.rot', 'Turn', -180, 180, 1, '°'), rng(p + '.opacity', 'See-through', 0.1, 1, 0.05, ''),
+              sel(p + '.anim', 'Movement', [['none', 'Still'], ['float', 'Float up and down'], ['spin', 'Spin slowly'], ['pulse', 'Pulse'], ['wiggle', 'Wiggle'], ['bounce', 'Bounce']]),
+              rng(p + '.round', 'Round corners', 0, 50, 1, '%'), colOpt(p + '.glow', 'Glow colour'), s.glow ? rng(p + '.glowSize', 'Glow size', 2, 60, 1, 'px') : null,
+              chk(p + '.flip', 'Flip it'), chk(p + '.gray', 'Black and white'), chk(p + '.back', 'Behind the cards'), chk(p + '.hide', 'Hide on phones')];
+          }, [], 'No stickers yet.')])
+      ];
     },
-    more: function () {
+    settings: function () {
       var nc = h('input', { type: 'password', placeholder: 'new code', autocomplete: 'new-password' });
       var imp = h('input', { type: 'file', accept: 'application/json,.json', style: 'display:none', onchange: function () {
         var f = imp.files[0]; if (!f) return;
         f.text().then(function (t) { Site.cfg = Site.merge(Site.defaults, Site.migrate(JSON.parse(t))); changed('music'); Site.reconnect(); draw(); status('imported, publish to keep it', 'warn'); })
           .catch(function () { status('that file isn\'t a site file', 'bad'); });
       } });
-      return [
-        group('Credit button', [txt('credit.text', 'Small text'), txt('credit.name', 'Name')]),
-        group('Lock code', [field('Change the code', nc, 'Takes effect for everyone after you publish.'),
-          btn('Set new code', function () {
-            var v = nc.value.trim(); if (v.length < 4) return status('use at least 4 characters', 'bad');
-            Site.sha256(v).then(function (x) { Site.cfg.lockHash = x; nc.value = ''; changed(); status('new code set, publish to keep it', 'warn'); });
-          })]),
-        group('Backup', [btn('Download settings file', function () {
-          var a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(Site.cfg, null, 2)], { type: 'application/json' })), download: 'site-config.json' });
-          document.body.appendChild(a); a.click(); a.remove();
-        }), btn('Load settings file', function () { imp.click(); }), imp,
-          btn('Undo all unpublished changes', function () {
-            Site.cfg = clone(published); localStorage.removeItem(LS.draft); changed('music'); Site.reconnect(); draw();
-          }, 'danger')])
-      ];
-    },
-    publish: function () {
       var t = h('input', { type: 'password', value: token(), placeholder: 'github_pat_…', autocomplete: 'off', oninput: function () { localStorage.setItem(LS.token, t.value.trim()); } });
       var r = h('input', { type: 'text', value: repo(), oninput: function () { localStorage.setItem(LS.repo, r.value.trim()); } });
       var b = h('input', { type: 'text', value: branch(), oninput: function () { localStorage.setItem(LS.branch, b.value.trim()); } });
@@ -504,6 +592,16 @@
       return [
         group('Publish', [note('Your edits show on this device straight away. Publishing saves them to your site\'s GitHub, so every visitor sees them about a minute later.'),
           btn('Publish now', publish, 'primary')]),
+        group('Browser tab', [txt('tab.title', 'Tab title'), chk('tab.typing', 'Typing animation in the tab'),
+          chk('tab.iconLock', 'Lock tab icon', 'On: uses the icon below. Off: uses your Discord picture, rounded, and changes with it.'),
+          media('tab.iconUrl', 'Tab icon', { lock: 'tab.iconLock', hint: 'A small square picture works best.' })]),
+        group('Enter screen', [chk('enter.show', 'Show "click to enter"', 'Clicking it also starts the music.'), txt('enter.text', 'Enter text')]),
+        group('Credit button', [txt('credit.text', 'Small text'), txt('credit.name', 'Name')]),
+        group('Lock code', [field('Change the code', nc, 'Takes effect for everyone after you publish.'),
+          btn('Set new code', function () {
+            var v = nc.value.trim(); if (v.length < 4) return status('use at least 4 characters', 'bad');
+            Site.sha256(v).then(function (x) { Site.cfg.lockHash = x; nc.value = ''; changed(); status('new code set, publish to keep it', 'warn'); });
+          })]),
         group('GitHub key', [field('Key', t, 'Stays only in this browser. It never goes on the site.'),
           btn('Test key', function () {
             check.textContent = 'checking…';
@@ -520,11 +618,47 @@
           ]),
           btn('Forget key on this device', function () { localStorage.removeItem(LS.token); t.value = ''; }, 'danger')]),
         group('Where it saves', [field('Repository', r), field('Branch', b)]),
+        group('Backup', [btn('Download settings file', function () {
+          var a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(Site.cfg, null, 2)], { type: 'application/json' })), download: 'site-config.json' });
+          document.body.appendChild(a); a.click(); a.remove();
+        }), btn('Load settings file', function () { imp.click(); }), imp,
+          btn('Undo all unpublished changes', function () {
+            Site.cfg = clone(published); localStorage.removeItem(LS.draft); changed('music'); Site.reconnect(); draw();
+          }, 'danger')]),
         group('Leave editing', [btn('Lock the editor again', function () { sessionStorage.removeItem('vlox.unlocked'); close(); })])
       ];
     }
   };
 
+  function viewsGroup() {
+    var r = Site.views && Site.views.real;
+    var line = r == null ? 'Getting the real count…' : r < 0 ? 'The counter service didn\'t answer just now, so the counter is hidden until it does.' :
+      'Real views so far: ' + r.toLocaleString('en') + '. With your extra views, visitors see ' + (r + Math.max(0, Math.round(+get('views.extra') || 0))).toLocaleString('en') + '.';
+    return group('Profile views', [chk('views.show', 'Show the view counter', 'Bottom left of the first screen. It fades away when someone scrolls down.'),
+      h('small', { class: 'ed-h ed-real', text: line }),
+      txt('views.extra', 'Extra views to add', { type: 'number', num: true, ph: '0', hint: 'Added on top of the real count. The real count keeps going up by itself.' }),
+      txt('views.label', 'Word after the number', { ph: 'views' }), chk('views.icon', 'Eye icon'), chk('views.compact', 'Short numbers, like 12.4K'),
+      rng('views.size', 'Size', 10, 24, 1, 'px'),
+      sel('views.count', 'What counts as a view', [['daily', 'Each person once a day'], ['every', 'Every time the page opens']]),
+      chk('views.keep', 'Keep it showing when scrolling'),
+      note('Opening the site on a device where your GitHub key is saved doesn\'t add views, so your own visits don\'t count.')]);
+  }
+
+  function videoFields(p, w) {
+    var mode = w.mode || 'cover', out = [txt(p + '.url', 'YouTube link'),
+      sel(p + '.mode', 'How it looks', [['cover', 'My own cover and play button'], ['loop', 'Plays by itself on a loop, muted'], ['plain', 'YouTube\'s normal player']], null, draw)];
+    if (mode === 'cover') out.push(
+      sel(p + '.btnStyle', 'Play button', [['pill', 'Rounded, like YouTube'], ['round', 'Circle'], ['square', 'Square'], ['glass', 'Glass circle'], ['outline', 'Outline circle'], ['none', 'No button']]),
+      colOpt(p + '.btnColor', 'Button colour'), colOpt(p + '.iconColor', 'Triangle colour'), rng(p + '.btnSize', 'Button size', 30, 110, 1, 'px'),
+      chk(p + '.showTitle', 'Show a title on the cover', null, null, draw), w.showTitle ? txt(p + '.title', 'Title') : null,
+      chk(p + '.dim', 'Darken the cover'), media(p + '.coverUrl', 'Own cover picture (optional)', { hint: 'Empty uses the video\'s own thumbnail.' }),
+      chk(p + '.hideControls', 'Hide YouTube\'s controls while it plays'),
+      note('Before it plays, visitors only see your cover and button. Once it plays, YouTube adds its own title, logo and buttons when someone pauses or hovers it. YouTube doesn\'t let sites remove those.'));
+    if (mode === 'loop') out.push(sel(p + '.crop', 'YouTube\'s title and logo', [['', 'Zoom in a little to hide them'], ['off', 'Show the whole video']]),
+      note('It plays muted, can\'t be paused, and loops forever, like a moving picture.'));
+    if (mode === 'plain') out.push(note('YouTube\'s own player, with its title, channel and red button. Those can\'t be changed in this mode.'));
+    return out;
+  }
   // copy a Discord picture so it stays even after you change it on Discord
   function snapshot(url, path, lockPath) {
     if (!url) return status('Discord isn\'t connected yet', 'bad');
@@ -535,52 +669,115 @@
       .catch(function () { set(path, url); set(lockPath, true); changed(); draw(); });
   }
 
+
   /* ---------- panel ---------- */
-  var navDragged = false;
-  function slide(dir) { var nav = panel.querySelector('.ed-tabs'); nav.scrollBy({ left: dir * nav.clientWidth * .7, behavior: 'smooth' }); }
-  function arrows() {
-    if (!panel) return; var nav = panel.querySelector('.ed-tabs'), w = panel.querySelector('.ed-tabwrap');
-    w.classList.toggle('can-l', nav.scrollLeft > 4); w.classList.toggle('can-r', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 4);
+  var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (f) { return setTimeout(f, 16); };
+  var nav, ind, navX = 0, navT = 0, navAnim = false, navDragged = false, shownTab = null, query = '';
+  function navMax() { return Math.max(0, nav.scrollWidth - nav.clientWidth); }
+  // the tab row glides to a spot instead of jumping
+  function navTo(x) {
+    navT = Math.max(0, Math.min(navMax(), x));
+    if (navAnim) return; navAnim = true; navX = nav.scrollLeft;
+    (function step() {
+      navX += (navT - navX) * .16;
+      if (Math.abs(navT - navX) < .5) navX = navT;
+      nav.scrollLeft = navX; arrows();
+      if (navX !== navT) raf(step); else navAnim = false;
+    })();
   }
+  function arrows() {
+    if (!panel) return; var w = panel.querySelector('.ed-tabwrap');
+    w.classList.toggle('can-l', nav.scrollLeft > 4); w.classList.toggle('can-r', nav.scrollLeft < navMax() - 4);
+  }
+  function moveInd() {
+    var on = nav.querySelector('button.on'); if (!on) return;
+    ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+  }
+  function centre(on) { if (on) navTo(on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
+  function pick(k) {
+    if (navDragged) return;
+    if (query) { query = ''; panel.querySelector('.ed-search input').value = ''; }
+    tab = k; draw();
+  }
+
   function draw() {
     if (!panel) return;
-    var nav = panel.querySelector('.ed-tabs'); nav.innerHTML = '';
-    var keep = nav.scrollLeft;
-    TABS.forEach(function (t) {
-      nav.appendChild(h('button', { type: 'button', class: t[0] === tab ? 'on' : '', onclick: function () { if (navDragged) return; tab = t[0]; draw(); } }, [h('i', { class: 'fa-solid ' + t[2] }), t[1]]));
-    });
-    nav.scrollLeft = keep;
-    var on = nav.querySelector('.on');
-    if (on) { var l = on.offsetLeft - nav.offsetLeft, r = l + on.offsetWidth; if (l < nav.scrollLeft + 30 || r > nav.scrollLeft + nav.clientWidth - 30) nav.scrollTo({ left: l - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
-    arrows();
+    [].forEach.call(nav.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.t === tab && !query); });
+    var fresh = shownTab !== (query ? '?' : tab), from = TABS.map(function (t) { return t[0]; });
+    var back = fresh && shownTab && from.indexOf(tab) < from.indexOf(shownTab);
+    if (fresh) { centre(nav.querySelector('button.on')); body.scrollTop = 0; }
+    moveInd();
     var y = body.scrollTop; body.innerHTML = '';
     Site.onPresence = null;
-    pages[tab]().forEach(function (n) { if (n) body.appendChild(n); });
-    body.scrollTop = y;
+    if (query) search(); else pages[tab]().forEach(function (n) { if (n) body.appendChild(n); });
+    if (fresh) {
+      body.classList.remove('ed-in', 'ed-back'); void body.offsetWidth;
+      body.classList.add('ed-in'); if (back) body.classList.add('ed-back');
+    } else body.scrollTop = y;
+    shownTab = query ? '?' : tab;
   }
+  // search every tab for a setting
+  function search() {
+    var q = query.toLowerCase(), found = 0;
+    TABS.forEach(function (t) {
+      pages[t[0]]().forEach(function (g) {
+        if (!g || !g.classList || !g.classList.contains('ed-g')) return;
+        if (g.textContent.toLowerCase().indexOf(q) < 0 && !t[1].toLowerCase().startsWith(q)) return;
+        var h4 = g.querySelector('h4');
+        var tag = h('button', { type: 'button', class: 'ed-where', onclick: function () { pick(t[0]); } }, [h('i', { class: 'fa-solid ' + t[2] }), t[1]]);
+        if (h4) h4.appendChild(tag); else g.insertBefore(tag, g.firstChild);
+        body.appendChild(g); found++;
+      });
+    });
+    if (!found) body.appendChild(note('Nothing called "' + query + '". Try another word, like colour, font, song or sticker.'));
+  }
+
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=7' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=8' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
+    ind = h('span', { class: 'ed-ind' });
+    nav = h('nav', { class: 'ed-tabs', 'data-lenis-prevent': '' }, [ind].concat(TABS.map(function (t) {
+      return h('button', { type: 'button', 'data-t': t[0], onclick: function () { pick(t[0]); } }, [h('i', { class: 'fa-solid ' + t[2] }), h('span', { text: t[1] })]);
+    })));
+    var sq = h('input', { type: 'search', placeholder: 'Search settings', 'aria-label': 'Search settings', oninput: function () { query = sq.value.trim(); draw(); } });
     panel = h('aside', { class: 'ed', 'aria-label': 'Site editor' }, [
       h('header', null, [h('div', null, [h('b', null, [h('i', { class: 'fa-solid fa-lock-open' }), ' Edit site']), statusEl]),
         h('div', { class: 'ed-hb' }, [btn('Publish', publish, 'primary'),
           h('button', { type: 'button', class: 'ed-x', title: 'Hide editor', onclick: function () { panel.classList.toggle('min'); } }, [h('i', { class: 'fa-solid fa-eye' })]),
           h('button', { type: 'button', class: 'ed-x', title: 'Close', onclick: close }, [h('i', { class: 'fa-solid fa-xmark' })])])]),
+      h('label', { class: 'ed-search' }, [h('i', { class: 'fa-solid fa-magnifying-glass' }), sq]),
       h('div', { class: 'ed-tabwrap' }, [
-        h('button', { type: 'button', class: 'ed-arr l', title: 'Earlier tabs', onclick: function () { slide(-1); } }, [h('i', { class: 'fa-solid fa-chevron-left' })]),
-        h('nav', { class: 'ed-tabs', 'data-lenis-prevent': '' }),
-        h('button', { type: 'button', class: 'ed-arr r', title: 'More tabs', onclick: function () { slide(1); } }, [h('i', { class: 'fa-solid fa-chevron-right' })])]),
+        h('button', { type: 'button', class: 'ed-arr l', title: 'Earlier tabs', onclick: function () { navTo(navT - nav.clientWidth * .6); } }, [h('i', { class: 'fa-solid fa-chevron-left' })]),
+        nav,
+        h('button', { type: 'button', class: 'ed-arr r', title: 'More tabs', onclick: function () { navTo(navT + nav.clientWidth * .6); } }, [h('i', { class: 'fa-solid fa-chevron-right' })])]),
       body
     ]);
     document.body.appendChild(panel);
-    // the tab row slides: arrows, drag with mouse or finger, or the mouse wheel
-    var nav = panel.querySelector('.ed-tabs'), sx = 0, sl = 0, down = false;
-    nav.addEventListener('scroll', arrows, { passive: true });
-    nav.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-    nav.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; navDragged = false; sx = e.clientX; sl = nav.scrollLeft; });
-    addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; if (Math.abs(d) > 5) { navDragged = true; nav.classList.add('drag'); } if (navDragged) nav.scrollLeft = sl - d; });
-    addEventListener('pointerup', function () { if (!down) return; down = false; nav.classList.remove('drag'); setTimeout(function () { navDragged = false; }, 0); });
+    // the tab row: wheel and arrows glide, a mouse drag carries on a little after you let go, fingers swipe natively
+    nav.addEventListener('scroll', function () { if (!navAnim) navT = navX = nav.scrollLeft; arrows(); }, { passive: true });
+    nav.addEventListener('wheel', function (e) {
+      var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (!d) return;
+      e.preventDefault(); navTo((navAnim ? navT : nav.scrollLeft) + d * (e.deltaMode === 1 ? 32 : 1.1));
+    }, { passive: false });
+    var down = false, sx = 0, sl = 0, lx = 0, lt = 0, v = 0;
+    nav.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      down = true; navDragged = false; sx = lx = e.clientX; sl = nav.scrollLeft; lt = performance.now(); v = 0; navAnim = false;
+    });
+    addEventListener('pointermove', function (e) {
+      if (!down) return; var d = e.clientX - sx;
+      if (Math.abs(d) > 5 && !navDragged) { navDragged = true; nav.classList.add('drag'); }
+      if (!navDragged) return;
+      var t = performance.now(); v = (lx - e.clientX) / Math.max(1, t - lt) * 16; lx = e.clientX; lt = t;
+      nav.scrollLeft = sl - d; navT = navX = nav.scrollLeft; arrows();
+    });
+    addEventListener('pointerup', function () {
+      if (!down) return; down = false; nav.classList.remove('drag');
+      if (navDragged && Math.abs(v) > 1) navTo(nav.scrollLeft + v * 14);
+      setTimeout(function () { navDragged = false; }, 0);
+    });
+    addEventListener('resize', function () { if (panel && panel.classList.contains('open')) { moveInd(); arrows(); } });
     addEventListener('beforeunload', function (e) { if (usedPaths().length) { e.preventDefault(); e.returnValue = ''; } });
   }
   function open() {
@@ -592,13 +789,15 @@
     }
     Site.editing = true; document.body.classList.add('editing'); panel.classList.add('open'); panel.classList.remove('min');
     Site.onEdit = function (part) { changed(part); if (tab === 'stickers') draw(); };
+    Site.onSticker = function (i) { openSticker = i; tab = 'stickers'; query = ''; panel.classList.remove('min'); draw(); };
     if (Site.lenis) Site.lenis.start();
     dirty = JSON.stringify(Site.cfg) !== JSON.stringify(published);
     status(dirty ? 'unpublished changes from last time' : 'everything is published', dirty ? 'warn' : '');
-    draw();
+    shownTab = null; draw();
+    setTimeout(function () { moveInd(); arrows(); }, 60);
   }
   function close() {
-    panel.classList.remove('open'); Site.editing = false; document.body.classList.remove('editing'); Site.onPresence = null;
+    panel.classList.remove('open'); Site.editing = false; document.body.classList.remove('editing'); Site.onPresence = null; Site.onSticker = null;
     if (dirty) status('unpublished changes', 'warn');
   }
   window.SiteEditor = { open: open, close: close };

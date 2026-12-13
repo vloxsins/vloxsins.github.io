@@ -15,17 +15,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body class="locked gray">
   <button class="enter" id="enter" type="button"><span id="enterText">click to enter</span></button>
 
   <div class="bgfx" id="bgfx" aria-hidden="true"><div class="wall" id="wall"></div><div class="bgimg" id="bgimg"></div><canvas id="fx"></canvas></div>
 
-  <nav class="dots" id="dots" aria-label="Section navigation">
-    <button type="button" class="on" data-go="top" aria-label="Go to section 1"></button>
-    <button type="button" data-go="info" aria-label="Go to section 2"></button>
-  </nav>
+  <nav class="dots" id="dots" aria-label="Section navigation"></nav>
 
   <main>
     <section id="top">
@@ -36,6 +33,7 @@
       <button class="down" id="down" type="button" data-go="info" aria-label="Scroll down"><i class="fa-solid fa-chevron-down"></i><span id="cue">scroll for information</span></button>
     </section>
 
+    <div class="screens" id="screens"><div class="sc" id="sc">
     <section id="info">
       <div class="info">
         <div class="grid" id="grid">
@@ -57,29 +55,37 @@
           </article>
           <aside class="side" id="side"></aside>
         </div>
+      </div>
+    </section>
 
-        <article class="card player" id="player" data-reveal style="--i:1">
-          <div class="ptop">
-            <img class="cover" id="cover" src="assets/avatar.png" alt="">
-            <div class="track">
-              <b id="song">Nothing playing</b>
-              <div class="sub"><span id="artist">&nbsp;</span><span class="live" id="live" hidden>LIVE ON SPOTIFY</span></div>
-              <div class="row">
-                <button class="pp" id="pp" type="button" aria-label="Play"><i class="fa-solid fa-play"></i></button>
-                <button class="skip" id="skip" type="button" aria-label="Next song"><i class="fa-solid fa-forward-step"></i></button>
-                <a class="splink" id="splink" target="_blank" rel="noopener" aria-label="Open on Spotify" hidden><i class="fa-brands fa-spotify"></i></a>
-                <span id="cur">0:00</span>
-                <div class="seek" id="seek" role="slider" aria-label="Seek"><i id="bar"></i></div>
-                <span id="dur">0:00</span>
+    <section id="more">
+      <div class="more" id="moreIn">
+        <div class="mrow" id="mrow">
+          <div class="side2" id="side2"></div>
+          <article class="card player" id="player" data-reveal style="--i:1">
+            <div class="ptop">
+              <img class="cover" id="cover" src="assets/avatar.png" alt="">
+              <div class="track">
+                <b id="song">Nothing playing</b>
+                <div class="sub"><span id="artist">&nbsp;</span><span class="live" id="live" hidden>LIVE ON SPOTIFY</span></div>
+                <div class="row">
+                  <button class="pp" id="pp" type="button" aria-label="Play"><i class="fa-solid fa-play"></i></button>
+                  <button class="skip" id="skip" type="button" aria-label="Next song"><i class="fa-solid fa-forward-step"></i></button>
+                  <a class="splink" id="splink" target="_blank" rel="noopener" aria-label="Open on Spotify" hidden><i class="fa-brands fa-spotify"></i></a>
+                  <span id="cur">0:00</span>
+                  <div class="seek" id="seek" role="slider" aria-label="Seek"><i id="bar"></i></div>
+                  <span id="dur">0:00</span>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="lyrics" id="lyrics"><div class="lines" id="lines"></div></div>
-          <div class="embed ghost" id="embed"><div id="embedTarget"></div></div>
-        </article>
+            <div class="lyrics" id="lyrics"><div class="lines" id="lines"></div></div>
+            <div class="embed ghost" id="embed"><div id="embedTarget"></div></div>
+          </article>
+        </div>
+        <button class="credit" id="credit" type="button" data-reveal style="--i:2"><span id="creditText">designed by</span> <b id="creditName">hail codax!</b></button>
       </div>
-      <button class="credit" id="credit" type="button" data-reveal style="--i:2"><span id="creditText">designed by</span> <b id="creditName">hail codax!</b></button>
     </section>
+    </div></div>
   </main>
 
   <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Unlock editor">
@@ -94,6 +100,6 @@
   </div>
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/app.js?v=8"></script>
 </body>
 </html>
