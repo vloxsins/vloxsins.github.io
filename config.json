@@ -116,8 +116,8 @@
       "show": true
     },
     {
-      "label": "Developer",
-      "icon": "fa-solid fa-code",
+      "label": "Coder",
+      "icon": "fa-solid fa-terminal",
       "color": "#23a55a",
       "show": true
     }
