@@ -1,12 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "lockHash": "8b3f326cff9eee66589a066a667f8d522ee6668b1ae92d4387a35b67dca3863c",
   "discordId": "920553087696011285",
   "tab": {
     "title": "Vloxsin",
     "typing": false,
-    "iconLock": false,
-    "iconUrl": "assets/favicon.png"
+    "iconLock": true,
+    "iconUrl": "assets/sparkle.png"
   },
   "enter": {
     "show": true,
@@ -30,7 +30,26 @@
     "glass": false,
     "effect": "none",
     "dots": true,
-    "layout": "long"
+    "layout": "long",
+    "wallpaper": "none",
+    "wallSpeed": 1,
+    "fontName": "",
+    "fontMsg": "",
+    "fontWidgets": "",
+    "fontSocials": "",
+    "grad": {
+      "a": "#ff6ec4",
+      "b": "#7873f5",
+      "c": "",
+      "angle": 135,
+      "animate": true
+    },
+    "gradBg": false,
+    "gradName": false,
+    "gradSocials": false,
+    "gradBadges": false,
+    "gradButtons": false,
+    "gradBorder": false
   },
   "hero": {
     "show": true,
@@ -49,7 +68,7 @@
     "nameLock": true,
     "avatarLock": false,
     "avatarUrl": "assets/avatar.png",
-    "decoShow": true,
+    "decoShow": false,
     "decoLock": false,
     "decoUrl": "",
     "statusDot": true,
@@ -96,12 +115,19 @@
       "url": "https://tiktok.com/@mcswight"
     }
   ],
+  "socials": {
+    "style": "chips",
+    "color": "ink",
+    "custom": "#0b0b0b",
+    "size": 16
+  },
   "music": {
     "show": true,
     "mode": "live",
     "lyrics": true,
     "autoplay": true,
     "volume": 0.3,
+    "shuffle": false,
     "queue": []
   },
   "widgets": [
