@@ -583,10 +583,30 @@
     guestbook: function () {
       var G = window.Guestbook;
       if (!G) return [note('The guestbook is still loading. Try this tab again in a moment.')];
-      var q = G.queue(), book = get('guestbook.entries') || [];
-      function preview(e, tools) {
+      var q = G.queue(), book = get('guestbook.entries') || [], server = G.api();
+      function preview(e, tools, extra) {
         return h('div', { class: 'ed-gbe' }, [G.sigSvg(e.s), h('div', { class: 'ed-gbm' }, [
-          h('span', { text: (e.n ? '"' + e.n + '"  ' : '') + G.fmtDate(e.t) })].concat(tools))]);
+          h('span', { text: (e.name ? e.name + '  ' : '') + (e.n ? '"' + e.n + '"  ' : '') + G.fmtDate(e.t) }),
+          extra ? h('small', { class: 'ed-h', text: extra }) : null].concat(tools))]);
+      }
+      // signatures on the guestbook server, with each signer's private contact, read with your GitHub key
+      var liveBox = h('div');
+      function loadAdmin() {
+        if (!server) return;
+        if (!token()) { liveBox.replaceChildren(note('Save your GitHub key in Settings to see contacts and delete signatures here.')); return; }
+        liveBox.replaceChildren(note('Loading signatures…'));
+        fetch(server + '/admin', { headers: { Authorization: 'Bearer ' + token() } }).then(function (r) { return r.json().then(function (j) { j._s = r.status; return j; }); })
+          .then(function (j) {
+            if (!j.ok) { liveBox.replaceChildren(note(j._s === 401 ? 'The server didn\'t accept your GitHub key. Check it in Settings.' : 'Couldn\'t read the signatures right now.')); return; }
+            var who = {}; (j.contacts || []).forEach(function (c) { who[c.id] = c.c; });
+            var rows = (j.entries || []).map(G.clean).filter(Boolean).map(function (e) {
+              return preview(e, [btn('Delete', function () {
+                fetch(server + '/entries/' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token() } })
+                  .then(function (r) { if (!r.ok) throw 0; status('signature deleted', 'ok'); loadAdmin(); }).catch(function () { status('couldn\'t delete that one', 'bad'); });
+              })], who[e.id] ? 'contact: ' + who[e.id] : '');
+            });
+            liveBox.replaceChildren.apply(liveBox, rows.length ? rows : [note('No signatures yet.')]);
+          }).catch(function () { liveBox.replaceChildren(note('Couldn\'t reach the guestbook server. Check the address above.')); });
       }
       var waiting = q.map(function (e) {
         return preview(e, [btn('Approve', function () {
@@ -600,23 +620,43 @@
       var inBook = book.map(function (e, i) {
         return preview(e, [btn('Delete', function () { var a = get('guestbook.entries').slice(); a.splice(i, 1); set('guestbook.entries', a); changed(); draw(); })]);
       });
-      return [
-        group('Guestbook', [chk('guestbook.show', 'Show the guestbook', 'Visitors draw a signature, leave a contact and an optional note. Each one is emailed to you and only shows after you approve it here.'),
+      var test = h('small', { class: 'ed-h' });
+      var out = [
+        group('Guestbook', [chk('guestbook.show', 'Show the guestbook', 'Visitors sign with their name and a drawn signature, add a contact only you see, and can leave a short note.'),
           sel('guestbook.place', 'Where the button goes', [['corner', 'Bottom left, next to the views'], ['socials', 'In your socials row']]),
           txt('guestbook.label', 'Button word', { ph: 'guestbook' }), txt('guestbook.title', 'Title', { ph: 'Guestbook' }),
           area('guestbook.intro', 'Line under the title', { rows: 2 }),
           chk('guestbook.keep', 'Keep the button showing when scrolling', 'Only for the bottom left spot. Otherwise it fades away with the view counter.')]),
-        group('Email', [txt('guestbook.to', 'Send new signatures to', { ph: 'you@example.com',
-          hint: 'The first signature sends this inbox an email from FormSubmit with an Activate button. Press it once, and signatures arrive from then on. FormSubmit then also emails you a random code you can paste here instead of your address, so your address isn\'t in the page.' })]),
-        group('Waiting for you (' + q.length + ')', [q.length ? null : note('Nothing waiting on this device. Open the approve link from a signature email here, or paste it below.')]
+        group('Show signatures to everyone', [
+          note('With a guestbook server, each signature shows for everyone as soon as it passes the word check. It runs free on your Cloudflare account.'),
+          h('div', { class: 'ed-row' }, [h('a', { class: 'ed-btn primary', href: 'https://deploy.workers.cloudflare.com/?url=https://github.com/vloxsins/vloxsins.github.io/tree/main/guestbook-api', target: '_blank', rel: 'noopener' }, ['Set up on Cloudflare'])]),
+          txt('guestbook.api', 'Guestbook server', { ph: 'https://fear-guestbook.yourname.workers.dev', hint: 'After Cloudflare deploys it, paste the address it shows here (it ends in .workers.dev), then press Publish.' }),
+          h('div', { class: 'ed-row' }, [btn('Test it', function () {
+            var u = String(get('guestbook.api') || '').trim().replace(/\/+$/, '');
+            if (!u) { test.textContent = 'Paste the address first.'; return; }
+            test.textContent = 'Checking…';
+            fetch(u + '/').then(function (r) { return r.json(); }).then(function (j) { test.textContent = j && j.guestbook ? 'It works. Press Publish to turn it on for everyone.' : 'That address answered, but it isn\'t the guestbook server.'; })
+              .catch(function () { test.textContent = 'Couldn\'t reach that address.'; });
+          })]), test]),
+        group('Email', [txt('guestbook.key', 'Web3Forms access key', { ph: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+          hint: 'Each signature, with its contact, is emailed to the inbox this key belongs to. Get a free key at web3forms.com with alezztix@gmail.com, then paste it here and press Publish. The key is safe to be public: it can only send email to you.' })])
+      ];
+      if (server) {
+        out.push(group('Signatures', [h('div', { class: 'ed-row' }, [btn('Refresh', loadAdmin)]), liveBox]));
+        loadAdmin();
+      } else {
+        out.push(group('Waiting for you (' + q.length + ')', [q.length ? null : note('Without a guestbook server, signatures come by email and wait here. Open the approve link from a signature email on this device, or paste it below.')]
           .concat(waiting).concat([field('Add from an email', paste), h('div', { class: 'ed-row' }, [btn('Add', function () {
             var e = G.readLink(paste.value);
             if (!e) { pasteMsg.textContent = 'That doesn\'t look like an approve link from the guestbook email.'; return; }
             G.addToQueue(e); draw();
-          })]), pasteMsg])),
-        group('In the book (' + book.length + ')', inBook.length ? inBook : [note('No approved signatures yet.')]),
-        note('Approving or deleting changes the book on your screen. Press Publish to update it for everyone.')
-      ];
+          })]), pasteMsg])));
+      }
+      if (book.length || !server) {
+        out.push(group('Approved by hand (' + book.length + ')', inBook.length ? inBook : [note('None yet.')]));
+        out.push(note('Approving or deleting these changes the book on your screen. Press Publish to update it for everyone.'));
+      }
+      return out;
     },
     settings: function () {
       var nc = h('input', { type: 'password', placeholder: 'new code', autocomplete: 'new-password' });

@@ -415,3 +415,4 @@ body.flow-one .more, body.flow-one .mrow { gap: 18px; }
 body.flow-one #screens [data-reveal] { transform: translateY(26px); filter: none; transition: opacity .75s var(--ease), transform .9s var(--ease); transition-delay: 0s; }
 body.flow-one #screens [data-reveal].in { transform: none; }
 body.flow-one .mrow.has-w.stack { width: 100%; }
+.gb-m span b { color: var(--ink); font-weight: 700; }

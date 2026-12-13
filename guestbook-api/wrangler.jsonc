@@ -1,0 +1,11 @@
+{
+  "name": "fear-guestbook",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "GB" }],
+  "vars": {
+    "ORIGINS": "https://fear.moe.page,https://vloxsins.github.io",
+    "REPO": "vloxsins/vloxsins.github.io"
+  }
+}

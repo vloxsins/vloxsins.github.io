@@ -1,4 +1,6 @@
-/* guestbook: visitors draw a signature and leave a contact; it is emailed to the owner, who approves it in the editor before it shows */
+/* guestbook: visitors sign with their name and a drawn signature, and leave a contact only the owner sees.
+   With a guestbook server (guestbook.api) signatures show for everyone right away; with only an email key (guestbook.key)
+   each one is emailed to the owner, who approves it in the editor. Emails go through Web3Forms, whose key is public by design. */
 (function () {
   'use strict';
   var Site = window.Site;
@@ -94,6 +96,7 @@
   function clean(e) {
     if (!e || typeof e !== 'object' || !okPath(e.s)) return null;
     return { id: String(e.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || Date.now().toString(36), s: e.s,
+      name: String(e.name || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 24),
       n: String(e.n || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 120), t: +e.t || Date.now() };
   }
   // reads the code at the end of an approve link (or the whole link)
@@ -114,27 +117,29 @@
   function fmtDate(t) { try { return new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
   function entryCard(e) {
     return h('article', { class: 'gb-e' }, [sigSvg(e.s), e.n ? h('p', { text: e.n }) : null,
-      h('div', { class: 'gb-m' }, [h('span', { text: 'signed' }), h('time', { text: fmtDate(e.t) })])]);
+      h('div', { class: 'gb-m' }, [h('span', null, e.name ? ['signed by ', h('b', { text: e.name })] : ['signed']), h('time', { text: fmtDate(e.t) })])]);
   }
   var box, form, list, pad, sig = [], drawing = null, sending = false;
   function build() {
     if (box) return;
     var c = h('canvas', { class: 'gb-pad', 'aria-label': 'Signature pad' });
     pad = c;
+    var nameI = h('input', { type: 'text', id: 'gbName', maxlength: '24', autocomplete: 'nickname', placeholder: 'What should we call you?' });
     var contact = h('input', { type: 'text', id: 'gbContact', maxlength: '80', autocomplete: 'off', placeholder: 'Discord, Instagram, email…' });
     var noteI = h('textarea', { id: 'gbNote', maxlength: '120', rows: '2', placeholder: 'Say hi.' });
     var count = h('span', { class: 'gb-c', text: '0/120' });
     var hp = h('input', { type: 'text', name: 'company', tabindex: '-1', autocomplete: 'off', class: 'gb-hp', 'aria-hidden': 'true' });
     var msg = h('small', { class: 'gb-msg', id: 'gbMsg' });
     var post = h('button', { type: 'submit', class: 'gb-post', disabled: true, text: 'post' });
-    function ready() { post.disabled = sending || !sig.length || contact.value.trim().length < 3; }
-    contact.addEventListener('input', ready);
+    function ready() { post.disabled = sending || !sig.length || !nameI.value.trim() || contact.value.trim().length < 3; }
+    contact.addEventListener('input', ready); nameI.addEventListener('input', ready);
     noteI.addEventListener('input', function () { count.textContent = noteI.value.length + '/120'; });
     form = h('form', { class: 'gb-form', novalidate: true }, [
       h('div', { class: 'gb-fh' }, [h('b', { text: 'Sign the book' }),
         h('button', { type: 'button', class: 'gb-x', title: 'Close the form', 'aria-label': 'Close the form', onclick: function () { form.classList.remove('open'); } }, [h('i', { class: 'fa-solid fa-xmark' })])]),
       h('div', { class: 'gb-padw' }, [c, h('span', { class: 'gb-ph', text: 'draw your signature here' }),
         h('button', { type: 'button', class: 'gb-clear', onclick: function () { sig = []; paint(); ready(); } }, ['clear'])]),
+      h('label', { class: 'gb-f' }, [h('span', null, ['name ', h('em', { text: '(shown with your signature)' })]), nameI]),
       h('label', { class: 'gb-f' }, [h('span', null, ['contact ', h('em', { text: '(only Codax sees this)' })]), contact]),
       h('label', { class: 'gb-f' }, [h('span', null, ['note ', h('em', { text: '(optional)' }), count]), noteI]),
       hp,
@@ -142,8 +147,8 @@
     ]);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault(); if (post.disabled) return;
-      send(contact.value.trim(), noteI.value.trim(), hp.value, function (ok) {
-        if (ok) { sig = []; paint(); contact.value = ''; noteI.value = ''; count.textContent = '0/120'; }
+      send(nameI.value.trim(), contact.value.trim(), noteI.value.trim(), hp.value, function (ok) {
+        if (ok) { sig = []; paint(); nameI.value = ''; contact.value = ''; noteI.value = ''; count.textContent = '0/120'; }
         ready();
       });
       ready();
@@ -187,56 +192,85 @@
     form.classList.toggle('has-sig', sig.length > 0);
   }
   function say(t, kind) { var m = $('gbMsg'); m.textContent = t; m.className = 'gb-msg ' + (kind || ''); }
-  function send(contact, note, honey, done) {
-    var g = cfg(), to = String(g.to || '').trim();
-    if (honey) { say('Thanks! Codax will look at it soon.', 'ok'); return done(true); }
+  function api() { var u = String(cfg().api || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; }
+  function emailKey() { var k = String(cfg().key || '').trim(); return /^[A-Za-z0-9-]{20,64}$/.test(k) ? k : ''; }
+  function post(url, body, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 25000);
+    return fetch(url, { method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); j = j || {}; j._status = r.status; return j; }); },
+        function (er) { clearTimeout(timer); throw er; });
+  }
+  // the email to the owner, with the contact; when there's no server it also carries the approve link
+  function mail(e, contact, link) {
+    var key = emailKey(); if (!key) return Promise.resolve(false);
+    var body = { access_key: key, subject: 'New guestbook signature from ' + e.name, from_name: 'Guestbook on ' + location.hostname,
+      name: e.name, contact: contact, note: e.n || '(none)', signed: new Date(e.t).toUTCString(), botcheck: '' };
+    if (link) body['to approve'] = 'Open this link on the device you edit from, unlock the editor, then press Approve and Publish: ' + link;
+    else body['already on the site'] = 'It shows in the guestbook now. To remove it, open the editor, Guestbook tab, and press Delete.';
+    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(contact)) body.replyto = contact;
+    return post('https://api.web3forms.com/submit', body, 20000).then(function (j) { return j.success === true || j.success === 'true'; }, function () { return false; });
+  }
+  function send(name, contact, note, honey, done) {
+    if (honey) { say('Thanks for signing!', 'ok'); return done(true); }
     var len = sig.reduce(function (n, p) { return n + p.length; }, 0);
     if (len < 12) { say('That looks too short for a signature. Try signing again.', 'bad'); return done(false); }
-    if (rude(contact) || rude(note)) { say('Please keep it friendly. Try different words.', 'bad'); return done(false); }
-    if (hasLink(note)) { say('Links can\'t go in the note.', 'bad'); return done(false); }
+    if (rude(name) || rude(contact) || rude(note)) { say('Please keep it friendly. Try different words.', 'bad'); return done(false); }
+    if (hasLink(name) || hasLink(note)) { say('Links can\'t go in your name or note.', 'bad'); return done(false); }
     var last = 0; try { last = +localStorage.getItem('vlox.gbsent') || 0; } catch (e) {}
-    if (Date.now() - last < 6e5) { say('You signed a moment ago. Codax will look at it soon.', 'ok'); return done(false); }
-    if (!to) { say('The guestbook isn\'t taking signatures right now.', 'bad'); return done(false); }
+    if (Date.now() - last < 6e5) { say('You signed a moment ago. Try again in a few minutes.', 'ok'); return done(false); }
+    var server = api(), key = emailKey();
+    if (!server && !key) { say('The guestbook isn\'t taking signatures right now.', 'bad'); return done(false); }
     var d = compact(sig); if (!d) { say('That signature is too detailed. Try a simpler one.', 'bad'); return done(false); }
-    var e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), s: d, n: note, t: Date.now() };
-    var link = location.origin + location.pathname + '#gb=' + b64u(JSON.stringify(e));
-    var body = { _subject: 'New guestbook signature on ' + location.hostname, _template: 'table', _captcha: 'false',
-      contact: contact, note: note || '(none)', signed: new Date(e.t).toUTCString(),
-      'to approve': 'Open this link on the device you edit from, unlock the editor, then press Approve and Publish: ' + link };
-    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(contact)) body._replyto = contact;
-    sending = true; say('Sending…');
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
-    fetch('https://formsubmit.co/ajax/' + to.replace(/[^a-zA-Z0-9@._+-]/g, ''), {
-      method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
-    }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
-      clearTimeout(timer); sending = false;
-      var ok = j && (j.success === true || j.success === 'true');
-      if (ok) {
-        try { localStorage.setItem('vlox.gbsent', String(Date.now())); } catch (er) {}
-        say('Signed! It shows here once Codax approves it.', 'ok'); done(true);
-      } else if (j && /activ/i.test(j.message || '')) {
-        say('The guestbook is still being switched on. Please try again later.', 'bad'); done(false);
-      } else { say('That didn\'t send. Please try again.', 'bad'); done(false); }
-    }, function (er) {
-      clearTimeout(timer); sending = false;
-      if (er && er.name === 'AbortError') say('That\'s taking a while. Please try again in a minute.', 'bad');
-      else say('That didn\'t send. Check your connection and try again.', 'bad');
+    var e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, s: d, n: note, t: Date.now() };
+    function signed(text) { try { localStorage.setItem('vlox.gbsent', String(Date.now())); } catch (er) {} sending = false; say(text, 'ok'); done(true); }
+    function failed(er, text) {
+      sending = false;
+      say(er && er.name === 'AbortError' ? 'That\'s taking a while. Please try again in a minute.' : (text || 'That didn\'t send. Check your connection and try again.'), 'bad');
       done(false);
-    });
+    }
+    sending = true; say('Signing…');
+    if (server) {
+      post(server + '/sign', { name: name, s: d, n: note, c: contact, hp: '' }).then(function (j) {
+        if (!j.ok) return failed(null, j.error || 'That didn\'t send. Please try again.');
+        var got = clean(j.entry) || e;
+        live = [got].concat((live || []).filter(function (x) { return x.id !== got.id; }));
+        mail(got, contact, '');
+        signed('Signed! You\'re in the book.'); fill();
+      }, failed);
+    } else {
+      var link = location.origin + location.pathname + '#gb=' + b64u(JSON.stringify(e));
+      mail(e, contact, link).then(function (ok) {
+        if (ok) signed('Signed! It shows here once Codax approves it.'); else failed(null, 'That didn\'t send. Please try again.');
+      });
+    }
+  }
+  // signatures from the guestbook server, read fresh each time the book opens
+  var live = null, loading = false;
+  function loadLive() {
+    var server = api(); if (!server || loading) return;
+    loading = true;
+    fetch(server + '/entries', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
+      loading = false;
+      if (j && Array.isArray(j.entries)) {
+        var mine = (live || []).filter(function (x) { return !j.entries.some(function (y) { return y.id === x.id; }) && Date.now() - x.t < 3e5; });
+        live = mine.concat(j.entries.map(clean).filter(Boolean)); if (box && box.classList.contains('open')) fill();
+      }
+    }, function () { loading = false; });
   }
   function fill() {
     var g = cfg();
     $('gbTitle').textContent = g.title || 'Guestbook';
     $('gbIntro').textContent = g.intro || '';
     list.innerHTML = '';
-    var es = (g.entries || []).map(clean).filter(Boolean);
+    var seen = {}, es = (live || []).concat((g.entries || []).map(clean).filter(Boolean)).filter(function (e) {
+      if (!e || seen[e.id]) return false; seen[e.id] = 1; return true; }).sort(function (a, b) { return b.t - a.t; });
     if (!es.length) list.appendChild(h('p', { class: 'gb-empty', text: 'No signatures yet. Be the first.' }));
     es.forEach(function (e) { list.appendChild(entryCard(e)); });
   }
   var openedFrom = null;
   function open() {
-    build(); fill(); openedFrom = document.activeElement;
+    build(); fill(); loadLive(); openedFrom = document.activeElement;
     box.classList.add('open'); document.body.classList.add('gb-open');
     if (Site.lenis) Site.lenis.stop();
     setTimeout(function () { var b = box.querySelector('.gb-sign'); if (b) b.focus(); }, 60);
@@ -277,7 +311,7 @@
     if (Site.entered) go(); else { var t = setInterval(function () { if (Site.entered) { clearInterval(t); setTimeout(go, 500); } }, 300); }
   }
 
-  window.Guestbook = { render: render, open: open, sigSvg: sigSvg, readLink: readLink, queue: queue, saveQueue: saveQueue, addToQueue: addToQueue, clean: clean, fmtDate: fmtDate };
+  window.Guestbook = { api: api, render: render, open: open, sigSvg: sigSvg, readLink: readLink, queue: queue, saveQueue: saveQueue, addToQueue: addToQueue, clean: clean, fmtDate: fmtDate };
   if (Site.cfg) render();
   fromLink();
   addEventListener('hashchange', fromLink);

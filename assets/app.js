@@ -23,7 +23,7 @@
     stickers: [],
     credit: { text: 'designed by', name: 'hail codax!' },
     views: { show: true, extra: 0, label: 'views', icon: true, compact: false, count: 'daily', keep: false, size: 13 },
-    guestbook: { show: true, place: 'corner', label: 'guestbook', title: 'Guestbook', intro: 'Draw your signature and leave a way to reach you.', to: 'alezztix@gmail.com', keep: false, entries: [] }
+    guestbook: { show: true, place: 'corner', label: 'guestbook', title: 'Guestbook', intro: 'Sign with your name and a drawn signature.', api: '', key: '', keep: false, entries: [] }
   };
 
   var ICONS = {
@@ -1195,7 +1195,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=13' });
+    var s = h('script', { src: 'assets/editor.js?v=14' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);
