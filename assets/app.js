@@ -1013,7 +1013,9 @@
     if ($('screens').classList.contains('fit')) out.push($('screens')); else out.push($('info'), $('more'));
     return out;
   }
-  function tops() { return sections().map(function (n) { return n.offsetTop; }); }
+  // offsetTop counts from the nearest positioned parent, so add those up to get the place on the page
+  function absTop(n) { var t = 0; while (n) { t += n.offsetTop; n = n.offsetParent; } return t; }
+  function tops() { return sections().map(absTop); }
   function bounds(k, T) { var end = k + 1 < T.length ? T[k + 1] : document.documentElement.scrollHeight; return { top: T[k], end: end, h: end - T[k] }; }
   function at(y, T) { var k = 0; T.forEach(function (t, i) { if (y >= t - 2) k = i; }); return k; }
   var layT = 0;
