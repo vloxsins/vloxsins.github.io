@@ -559,7 +559,7 @@
     body.scrollTop = y;
   }
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=6' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=7' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     panel = h('aside', { class: 'ed', 'aria-label': 'Site editor' }, [

@@ -47,7 +47,7 @@
     applemusic: '#fa243c', vk: '#0077ff', cashapp: '#00d632', kofi: '#ff5e5b', linktree: '#43e660' };
   // logos Font Awesome doesn't have, drawn in the text colour
   var SVGS = {
-    roblox: '<path fill-rule="evenodd" transform="rotate(15 12 12)" d="M4 4h16v16H4zM9.3 9.3h5.4v5.4H9.3z"/>'
+    roblox: '<path fill-rule="evenodd" transform="rotate(15 12 12)" d="M2.6 2.6h18.8v18.8H2.6zM8.85 8.85h6.3v6.3h-6.3z"/>'
   };
   function iconNode(cls) {
     cls = String(cls || 'fa-solid fa-link');
@@ -930,7 +930,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=6' });
+    var s = h('script', { src: 'assets/editor.js?v=7' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);
