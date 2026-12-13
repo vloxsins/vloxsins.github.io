@@ -992,7 +992,7 @@
   }
   Site.scrollTo = scrollTo;
   if (window.Lenis && !reduce) {
-    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+    lenis = new window.Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.1, smoothWheel: true });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     lenis.stop();
   }
@@ -1002,7 +1002,7 @@
 
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); Site.revealed = true; } });
-  }, { threshold: 0.12 });
+  }, { threshold: 0, rootMargin: '0px 0px -7% 0px' });  // show each part as soon as its top edge is on screen
   function observe() { document.querySelectorAll('[data-reveal]:not(.in)').forEach(function (n) { io.observe(n); }); }
   new MutationObserver(observe).observe($('side'), { childList: true });
   new MutationObserver(observe).observe($('side2'), { childList: true });

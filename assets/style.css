@@ -353,6 +353,10 @@ body.placing .views { opacity: 0; }
 .mrow.has-w.stack { grid-template-columns: minmax(0, 1fr); align-items: stretch; width: min(100%, calc(66svh * 16 / 9)); margin-inline: auto; }
 
 /* one smooth scroll: profile, video and music follow each other closely */
-body.flow-one .screens:not(.fit) #info { min-height: 0; padding-top: 72px; padding-bottom: 14px; }
-body.flow-one .screens:not(.fit) #more { min-height: 0; padding-top: 14px; padding-bottom: 64px; }
+body.flow-one .screens:not(.fit) #info { min-height: 0; padding-top: 64px; padding-bottom: 0; }
+body.flow-one .screens:not(.fit) #more { min-height: 0; padding-top: 18px; padding-bottom: 64px; }
+body.flow-one .more, body.flow-one .mrow { gap: 18px; }
+/* gentler reveal while scrolling through one long page: rise and fade, no blur */
+body.flow-one #screens [data-reveal] { transform: translateY(26px); filter: none; transition: opacity .75s var(--ease), transform .9s var(--ease); transition-delay: 0s; }
+body.flow-one #screens [data-reveal].in { transform: none; }
 body.flow-one .mrow.has-w.stack { width: 100%; }
