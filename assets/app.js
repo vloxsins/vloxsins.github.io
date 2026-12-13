@@ -9,7 +9,7 @@
     tab: { title: 'Vloxsin', typing: false, iconLock: true, iconUrl: 'assets/sparkle.png' },
     enter: { show: true, text: 'click to enter' },
     theme: { preset: 'light', bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b',
-      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel', media: 'side',
+      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel', media: 'side', flow: 'screens',
       wallpaper: 'none', wallSpeed: 1, fontName: '', fontMsg: '', fontWidgets: '', fontSocials: '',
       grad: { a: '#ff6ec4', b: '#7873f5', c: '', angle: 135, animate: true }, gradBg: false, gradButtons: false, gradBorder: false, tg: {} },
     hero: { show: true, words: ['vloxsin', 'caulculas', 'fear.moe.page'], cue: 'scroll for information', bannerLock: false, bannerUrl: '', halftone: true },
@@ -362,6 +362,7 @@
     $('grid').classList.toggle('has-side', lay !== 'long' && shown > 0);
     $('mrow').classList.toggle('has-w', lay === 'long' && shown > 0);
     $('mrow').classList.toggle('stack', lay === 'long' && shown > 0 && Site.cfg.theme.media === 'stack');
+    document.body.classList.toggle('flow-one', Site.cfg.theme.flow === 'one');
     clearInterval(clockTimer);
     if (document.querySelector('[data-tz]')) { tickClocks(); clockTimer = setInterval(tickClocks, 1000); }
   }
@@ -1012,7 +1013,8 @@
   function sections() {
     var out = [];
     if (Site.cfg && Site.cfg.hero.show !== false) out.push($('top'));
-    if ($('screens').classList.contains('fit')) out.push($('screens')); else out.push($('info'), $('more'));
+    // one smooth scroll: everything after the banner is one long screen you scroll through freely
+    if ($('screens').classList.contains('fit') || (Site.cfg && Site.cfg.theme.flow === 'one')) out.push($('screens')); else out.push($('info'), $('more'));
     return out;
   }
   // offsetTop counts from the nearest positioned parent, so add those up to get the place on the page
@@ -1185,7 +1187,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=9' });
+    var s = h('script', { src: 'assets/editor.js?v=10' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

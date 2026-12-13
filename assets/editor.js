@@ -424,6 +424,7 @@
       return [
         group('Layout', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card, widgets next to the music'], ['bubble', 'Card with your Discord status as a thought bubble']]),
           sel('theme.media', 'Video and music (long layout)', [['side', 'Side by side'], ['stack', 'Video across the whole width, music below it']]),
+          sel('theme.flow', 'Scrolling after the banner', [['screens', 'Stop at the profile, then at the music and widgets'], ['one', 'One smooth scroll through the profile, video and music']]),
           note('Your profile, music player, widgets and the designed by button share the second screen when they fit. When they don\'t, the music and widgets get a third screen.')]),
         group('Theme', [row]),
         group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),

@@ -71,7 +71,8 @@
         "angle": 135,
         "move": true
       }
-    }
+    },
+    "flow": "one"
   },
   "hero": {
     "show": true,
