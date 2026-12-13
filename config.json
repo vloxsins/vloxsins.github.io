@@ -2,24 +2,55 @@
   "version": 1,
   "lockHash": "8b3f326cff9eee66589a066a667f8d522ee6668b1ae92d4387a35b67dca3863c",
   "discordId": "920553087696011285",
-  "tab": { "title": "Vloxsin", "typing": false, "iconLock": false, "iconUrl": "assets/favicon.png" },
-  "enter": { "show": true, "text": "click to enter" },
+  "tab": {
+    "title": "Vloxsin",
+    "typing": false,
+    "iconLock": false,
+    "iconUrl": "assets/favicon.png"
+  },
+  "enter": {
+    "show": true,
+    "text": "click to enter"
+  },
   "theme": {
     "preset": "light",
-    "bg": "#ffffff", "card": "#ffffff", "ink": "#0b0b0b", "soft": "#3a3a3a", "mute": "#8a8a8a", "line": "#e4e4e4", "accent": "#0b0b0b",
-    "font": "Montserrat", "radius": 26, "grayscalePfp": true,
-    "bgImage": "", "bgDim": 0, "bgBlur": 0, "glass": false, "effect": "none", "dots": true
+    "bg": "#ffffff",
+    "card": "#ffffff",
+    "ink": "#0b0b0b",
+    "soft": "#3a3a3a",
+    "mute": "#8a8a8a",
+    "line": "#e4e4e4",
+    "accent": "#0b0b0b",
+    "font": "Montserrat",
+    "radius": 26,
+    "grayscalePfp": true,
+    "bgImage": "",
+    "bgDim": 0,
+    "bgBlur": 0,
+    "glass": false,
+    "effect": "none",
+    "dots": true
   },
   "hero": {
     "show": true,
-    "words": ["vloxsin", "caulculas", "fear.moe.page"],
+    "words": [
+      "vloxsin",
+      "caulculas",
+      "fear.moe.page"
+    ],
     "cue": "scroll for information",
-    "bannerLock": false, "bannerUrl": "", "halftone": true
+    "bannerLock": false,
+    "bannerUrl": "assets/u/mxlx8s3t-img-4563.jpg",
+    "halftone": true
   },
   "profile": {
-    "name": "Vloxsin", "nameLock": true,
-    "avatarLock": false, "avatarUrl": "assets/avatar.png",
-    "decoShow": true, "decoLock": false, "decoUrl": "",
+    "name": "Vloxsin",
+    "nameLock": true,
+    "avatarLock": false,
+    "avatarUrl": "assets/avatar.png",
+    "decoShow": true,
+    "decoLock": false,
+    "decoUrl": "",
     "statusDot": true,
     "tagline": "If I die unknown and a virgin atleast I tried",
     "location": "Earth",
@@ -29,17 +60,58 @@
     ]
   },
   "badges": [
-    { "label": "Verified", "icon": "fa-solid fa-circle-check", "color": "#1d9bf0", "show": true },
-    { "label": "Premium", "icon": "fa-solid fa-gem", "color": "#a855f7", "show": true }
+    {
+      "label": "Verified",
+      "icon": "fa-solid fa-circle-check",
+      "color": "#1d9bf0",
+      "show": true
+    },
+    {
+      "label": "Premium",
+      "icon": "fa-solid fa-gem",
+      "color": "#a855f7",
+      "show": true
+    }
   ],
   "links": [
-    { "type": "guns", "label": "Guns.lol", "url": "https://guns.lol/6pod" },
-    { "type": "discord", "label": "Discord", "url": "https://discord.com/users/920553087696011285" },
-    { "type": "roblox", "label": "Roblox", "url": "https://www.roblox.com/users/2040874596/profile" },
-    { "type": "tiktok", "label": "TikTok", "url": "https://tiktok.com/@mcswight" }
+    {
+      "type": "guns",
+      "label": "Guns.lol",
+      "url": "https://guns.lol/6pod"
+    },
+    {
+      "type": "discord",
+      "label": "Discord",
+      "url": "https://discord.com/users/920553087696011285"
+    },
+    {
+      "type": "roblox",
+      "label": "Roblox",
+      "url": "https://www.roblox.com/users/2040874596/profile"
+    },
+    {
+      "type": "tiktok",
+      "label": "TikTok",
+      "url": "https://tiktok.com/@mcswight"
+    }
   ],
-  "music": { "show": true, "mode": "live", "lyrics": true, "autoplay": true, "volume": 0.3, "queue": [] },
-  "widgets": [ { "type": "discord", "showActivity": true } ],
+  "music": {
+    "show": true,
+    "mode": "live",
+    "lyrics": true,
+    "autoplay": true,
+    "volume": 0.3,
+    "queue": []
+  },
+  "widgets": [
+    {
+      "type": "discord",
+      "showActivity": true
+    }
+  ],
   "stickers": [],
-  "credit": { "text": "designed by", "name": "hail codax!" }
+  "credit": {
+    "text": "designed by",
+    "name": "hail codax!"
+  }
 }
