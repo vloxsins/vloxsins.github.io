@@ -1,13 +1,14 @@
 // Cloudflare Worker for the site's guestbook (the code is in guestbook-api/).
 // The GitHub Pages site doesn't use this file; Cloudflare's build of the
 // "vloxsins-github-io" worker reads it when the repo changes.
+// The GB storage is created by Cloudflare on the first deploy.
 {
   "name": "vloxsins-github-io",
   "main": "guestbook-api/src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "kv_namespaces": [
-    { "binding": "GB", "id": "dc51be7f7fa84944852ee52a813d2302" }
+    { "binding": "GB" }
   ],
   "vars": {
     "ORIGINS": "https://fear.moe.page,https://vloxsins.github.io",
