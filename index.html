@@ -9,17 +9,18 @@
   <meta property="og:title" content="Vloxsin">
   <meta property="og:description" content="If I die unknown and a virgin atleast I tried">
   <meta property="og:image" content="assets/avatar.png">
-  <link rel="icon" id="favicon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" id="favicon" type="image/png" href="assets/sparkle.png">
+  <link rel="apple-touch-icon" href="assets/sparkle-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body class="locked gray">
   <button class="enter" id="enter" type="button"><span id="enterText">click to enter</span></button>
 
-  <div class="bgfx" id="bgfx" aria-hidden="true"><div class="bgimg" id="bgimg"></div><canvas id="fx"></canvas></div>
+  <div class="bgfx" id="bgfx" aria-hidden="true"><div class="wall" id="wall"></div><div class="bgimg" id="bgimg"></div><canvas id="fx"></canvas></div>
 
   <nav class="dots" id="dots" aria-label="Section navigation">
     <button type="button" class="on" data-go="top" aria-label="Go to section 1"></button>
@@ -93,6 +94,6 @@
   </div>
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="assets/app.js?v=5"></script>
+  <script src="assets/app.js?v=6"></script>
 </body>
 </html>

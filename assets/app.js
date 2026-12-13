@@ -5,29 +5,59 @@
   var LOCK_HASH = '8b3f326cff9eee66589a066a667f8d522ee6668b1ae92d4387a35b67dca3863c';
 
   var DEFAULTS = {
-    version: 1, lockHash: LOCK_HASH, discordId: '920553087696011285',
-    tab: { title: 'Vloxsin', typing: false, iconLock: false, iconUrl: 'assets/favicon.png' },
+    version: 2, lockHash: LOCK_HASH, discordId: '920553087696011285',
+    tab: { title: 'Vloxsin', typing: false, iconLock: true, iconUrl: 'assets/sparkle.png' },
     enter: { show: true, text: 'click to enter' },
     theme: { preset: 'light', bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b',
-      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel' },
+      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel',
+      wallpaper: 'none', wallSpeed: 1, fontName: '', fontMsg: '', fontWidgets: '', fontSocials: '',
+      grad: { a: '#ff6ec4', b: '#7873f5', c: '', angle: 135, animate: true }, gradBg: false, gradName: false, gradSocials: false, gradBadges: false, gradButtons: false, gradBorder: false },
     hero: { show: true, words: ['vloxsin', 'caulculas', 'fear.moe.page'], cue: 'scroll for information', bannerLock: false, bannerUrl: '', halftone: true },
     profile: { name: 'Vloxsin', nameLock: true, avatarLock: false, avatarUrl: 'assets/avatar.png', decoShow: true, decoLock: false, decoUrl: '',
       statusDot: true, tagline: 'If I die unknown and a virgin atleast I tried', location: 'Earth', bio: [] },
     badges: [],
     links: [],
-    music: { show: true, mode: 'live', lyrics: true, autoplay: true, volume: 0.3, queue: [] },
+    socials: { style: 'chips', color: 'ink', custom: '#0b0b0b', size: 16 },
+    music: { show: true, mode: 'live', lyrics: true, autoplay: true, volume: 0.3, shuffle: false, queue: [] },
     widgets: [],
     stickers: [],
     credit: { text: 'designed by', name: 'hail codax!' }
   };
 
   var ICONS = {
-    discord: 'fa-brands fa-discord', tiktok: 'fa-brands fa-tiktok', roblox: 'fa-solid fa-cube', youtube: 'fa-brands fa-youtube',
+    discord: 'fa-brands fa-discord', tiktok: 'fa-brands fa-tiktok', roblox: 'svg:roblox', youtube: 'fa-brands fa-youtube',
     x: 'fa-brands fa-x-twitter', instagram: 'fa-brands fa-instagram', github: 'fa-brands fa-github', spotify: 'fa-brands fa-spotify',
     steam: 'fa-brands fa-steam', twitch: 'fa-brands fa-twitch', snapchat: 'fa-brands fa-snapchat', telegram: 'fa-brands fa-telegram',
     soundcloud: 'fa-brands fa-soundcloud', reddit: 'fa-brands fa-reddit', pinterest: 'fa-brands fa-pinterest', kick: 'fa-solid fa-k',
-    guns: 'fa-solid fa-gun', email: 'fa-solid fa-envelope', website: 'fa-solid fa-globe', link: 'fa-solid fa-link'
+    guns: 'fa-solid fa-gun', email: 'fa-solid fa-envelope', website: 'fa-solid fa-globe', link: 'fa-solid fa-link',
+    facebook: 'fa-brands fa-facebook', threads: 'fa-brands fa-threads', bluesky: 'fa-brands fa-bluesky', linkedin: 'fa-brands fa-linkedin',
+    whatsapp: 'fa-brands fa-whatsapp', paypal: 'fa-brands fa-paypal', patreon: 'fa-brands fa-patreon', tumblr: 'fa-brands fa-tumblr',
+    mastodon: 'fa-brands fa-mastodon', medium: 'fa-brands fa-medium', behance: 'fa-brands fa-behance', dribbble: 'fa-brands fa-dribbble',
+    figma: 'fa-brands fa-figma', itch: 'fa-brands fa-itch-io', xbox: 'fa-brands fa-xbox', playstation: 'fa-brands fa-playstation',
+    battlenet: 'fa-brands fa-battle-net', lastfm: 'fa-brands fa-lastfm', applemusic: 'fa-brands fa-apple', vk: 'fa-brands fa-vk',
+    snap: 'fa-brands fa-snapchat', namemc: 'fa-solid fa-cube', minecraft: 'fa-solid fa-cubes', linktree: 'fa-solid fa-tree', cashapp: 'fa-solid fa-dollar-sign',
+    kofi: 'fa-solid fa-mug-hot', phone: 'fa-solid fa-phone'
   };
+  // brand colours for "Brand colours" mode
+  var BRAND = { discord: '#5865f2', tiktok: '#000000', roblox: '#000000', youtube: '#ff0000', x: '#000000', instagram: '#e1306c', github: '#181717',
+    spotify: '#1db954', steam: '#171a21', twitch: '#9146ff', kick: '#53fc18', snapchat: '#f7c600', snap: '#f7c600', telegram: '#26a5e4', soundcloud: '#ff5500',
+    reddit: '#ff4500', pinterest: '#e60023', guns: '#8b5cf6', facebook: '#1877f2', threads: '#000000', bluesky: '#1185fe', linkedin: '#0a66c2',
+    whatsapp: '#25d366', paypal: '#003087', patreon: '#ff424d', tumblr: '#36465d', mastodon: '#6364ff', medium: '#000000', behance: '#1769ff',
+    dribbble: '#ea4c89', figma: '#f24e1e', itch: '#fa5c5c', xbox: '#107c10', playstation: '#003791', battlenet: '#148eff', lastfm: '#d51007',
+    applemusic: '#fa243c', vk: '#0077ff', cashapp: '#00d632', kofi: '#ff5e5b', linktree: '#43e660' };
+  // logos Font Awesome doesn't have, drawn in the text colour
+  var SVGS = {
+    roblox: '<path fill-rule="evenodd" transform="rotate(15 12 12)" d="M4 4h16v16H4zM9.3 9.3h5.4v5.4H9.3z"/>'
+  };
+  function iconNode(cls) {
+    cls = String(cls || 'fa-solid fa-link');
+    if (cls.indexOf('svg:') === 0 && SVGS[cls.slice(4)]) {
+      var sp = document.createElement('span'); sp.className = 'ico-svg';
+      sp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + SVGS[cls.slice(4)] + '</svg>';
+      return sp;
+    }
+    var i = document.createElement('i'); i.className = cls; return i;
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   function h(tag, props, kids) {
@@ -68,7 +98,7 @@
 
   var Site = window.Site = {
     cfg: null, presence: null, user: null, editing: false, entered: false, localFiles: {},
-    icons: ICONS, defaults: DEFAULTS, merge: merge, safeSrc: safeSrc,
+    icons: ICONS, brand: BRAND, iconNode: iconNode, defaults: DEFAULTS, merge: merge, safeSrc: safeSrc,
     onEdit: null
   };
 
@@ -132,23 +162,48 @@
 
   /* ---------------- rendering ---------------- */
   var fontsLoaded = { Montserrat: 1 };
-  function renderTheme() {
-    var t = Site.cfg.theme, r = document.documentElement.style;
-    ['bg', 'card', 'ink', 'soft', 'mute', 'line', 'accent'].forEach(function (k) { if (t[k]) r.setProperty('--' + k, t[k]); });
-    r.setProperty('--radius', (+t.radius || 0) + 'px');
-    var f = String(t.font || 'Montserrat').replace(/[^a-zA-Z0-9 ]/g, '');
-    r.setProperty('--font', '"' + f + '"');
+  function loadFont(name) {
+    var f = String(name || '').replace(/[^a-zA-Z0-9 ]/g, '').trim();
+    if (!f) return '';
     if (!fontsLoaded[f]) {
       fontsLoaded[f] = 1;
       document.head.appendChild(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;500;600;700;800&display=swap' }));
     }
+    return f;
+  }
+  function renderTheme() {
+    var t = Site.cfg.theme, r = document.documentElement.style;
+    ['bg', 'card', 'ink', 'soft', 'mute', 'line', 'accent'].forEach(function (k) { if (t[k]) r.setProperty('--' + k, t[k]); });
+    r.setProperty('--radius', (+t.radius || 0) + 'px');
+    var f = loadFont(t.font) || 'Montserrat';
+    r.setProperty('--font', '"' + f + '"');
+    [['fontName', '--font-name'], ['fontMsg', '--font-msg'], ['fontWidgets', '--font-w'], ['fontSocials', '--font-soc']].forEach(function (x) {
+      var g = loadFont(t[x[0]]);
+      if (g) r.setProperty(x[1], '"' + g + '"'); else r.removeProperty(x[1]);
+    });
+    // gradient
+    var gr = t.grad || {}, cols = [gr.a, gr.b, gr.c].filter(function (c) { return /^#[0-9a-f]{3,8}$/i.test(c || ''); });
+    if (cols.length === 1) cols.push(cols[0]);
+    if (!cols.length) cols = ['#ff6ec4', '#7873f5'];
+    var ang = (+gr.angle || 0) + 'deg';
+    r.setProperty('--grad', 'linear-gradient(' + ang + ', ' + cols.join(', ') + ')');
+    r.setProperty('--grad-loop', 'linear-gradient(' + ang + ', ' + cols.concat(cols.slice(0, -1).reverse()).join(', ') + ')');
+    r.setProperty('--grad-a', cols[0]);
+    var bc = document.body.classList;
+    [['gradBg', 'g-bg'], ['gradName', 'g-name'], ['gradSocials', 'g-soc'], ['gradBadges', 'g-badge'], ['gradButtons', 'g-btn'], ['gradBorder', 'g-border']].forEach(function (x) { bc.toggle(x[1], !!t[x[0]]); });
+    bc.toggle('g-anim', !!gr.animate && !reduce);
+    // live wallpaper
+    var wall = $('wall');
+    if (wall) { wall.className = 'wall w-' + (t.wallpaper || 'none'); wall.style.setProperty('--ws', String(Math.max(.2, +t.wallSpeed || 1))); }
     document.querySelector('meta[name=theme-color]').setAttribute('content', t.bg || '#ffffff');
     document.body.classList.toggle('gray', !!t.grayscalePfp);
     document.body.classList.toggle('glass', !!t.glass);
     $('dots').style.display = t.dots === false ? 'none' : '';
     var bi = safeSrc(t.bgImage), bg = $('bgimg');
     bg.innerHTML = ''; bg.style.backgroundImage = '';
-    if (bi && isVideo(bi)) bg.appendChild(h('video', { src: bi, autoplay: true, muted: true, loop: true, playsinline: true }));
+    var yt = String(t.bgImage || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+    if (yt) { bi = 'yt'; bg.appendChild(h('iframe', { class: 'yt', src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&mute=1&loop=1&playlist=' + yt[1] + '&controls=0&showinfo=0&modestbranding=1&playsinline=1&rel=0', allow: 'autoplay; encrypted-media', tabindex: '-1', title: 'background' })); }
+    else if (bi && isVideo(bi)) bg.appendChild(h('video', { src: bi, autoplay: true, muted: true, loop: true, playsinline: true }));
     else if (bi) bg.style.backgroundImage = 'url("' + bi.replace(/"/g, '%22') + '")';
     bg.style.filter = t.bgBlur ? 'blur(' + (+t.bgBlur) + 'px)' : '';
     bg.style.inset = t.bgBlur ? -(+t.bgBlur * 2) + 'px' : '0';
@@ -210,11 +265,19 @@
     });
 
     var m = $('meta'); m.innerHTML = '';
+    var so = Site.cfg.socials || {};
+    m.className = 'meta soc-' + (so.style || 'chips') + ' socc-' + (so.color || 'ink');
+    m.style.setProperty('--soc-size', (+so.size || 16) + 'px');
+    if (so.color === 'custom' && so.custom) m.style.setProperty('--soc-col', so.custom); else m.style.removeProperty('--soc-col');
     if (p.location) m.appendChild(h('span', null, [h('i', { class: 'fa-solid fa-location-dot' }), p.location]));
     (Site.cfg.links || []).forEach(function (l) {
       var href = safeHref(l.url); if (!href) return;
       var icon = l.type === 'custom' ? (l.icon || 'fa-solid fa-link') : (ICONS[l.type] || ICONS.link);
-      m.appendChild(h('a', { href: href, target: '_blank', rel: 'noopener' }, [h('i', { class: icon }), l.label || '']));
+      var a = h('a', { href: href, target: '_blank', rel: 'noopener', title: l.label || l.type, 'aria-label': l.label || l.type }, [iconNode(icon), h('span', { class: 'lb', text: l.label || '' })]);
+      var c = l.color || (so.color === 'brand' ? BRAND[l.type] : '');
+      if (c) a.style.setProperty('--c', c);
+      if (l.font) a.style.fontFamily = '"' + loadFont(l.font) + '", var(--font-soc, var(--font))';
+      m.appendChild(a);
     });
 
     var bio = $('bio'); bio.innerHTML = '';
@@ -295,7 +358,7 @@
         return card('', [w.title ? h('h3', { text: w.title }) : null, h('p', { text: w.text || '' })]);
       case 'link': {
         var href = safeHref(w.url); if (!href) return null;
-        var n = h('a', { class: 'card w w-link', href: href, target: '_blank', rel: 'noopener' }, [h('i', { class: w.icon || 'fa-solid fa-arrow-up-right-from-square' }),
+        var n = h('a', { class: 'card w w-link', href: href, target: '_blank', rel: 'noopener' }, [iconNode(w.icon || 'fa-solid fa-arrow-up-right-from-square'),
           h('div', null, [h('b', { text: w.title || href }), w.text ? h('span', { text: w.text }) : null])]);
         return n;
       }
@@ -319,9 +382,9 @@
     (Site.cfg.stickers || []).forEach(function (s, i) {
       var src = safeSrc(s.src); if (!src) return;
       var sec = $(s.section === 'top' ? 'top' : 'info');
-      var n = h('div', { class: 'sticker' + (s.back ? ' back' : ''), 'data-i': i,
+      var n = h('div', { class: 'sticker' + (s.back ? ' back' : '') + (s.hide ? ' nophone' : ''), 'data-i': i,
         style: 'left:' + (+s.x || 50) + '%;top:' + (+s.y || 50) + '%;width:' + (+s.size || 120) + 'px;rotate:' + (+s.rot || 0) + 'deg;opacity:' + (s.opacity == null ? 1 : s.opacity) },
-        [h('img', { src: src, alt: '', draggable: 'false' })]);
+        [h('img', { src: src, alt: '', draggable: 'false', class: s.spin ? 'spin' : null })]);
       if (s.float) n.style.animation = 'nudge ' + (3 + i % 3) + 's ease-in-out infinite';
       n.addEventListener('pointerdown', dragSticker);
       sec.appendChild(n);
@@ -391,12 +454,18 @@
   Site.render = render;
   Site.reconnect = connect;
 
+  // the spotlight wallpaper follows the pointer
+  addEventListener('pointermove', function (e) {
+    var w = $('wall'); if (!w || w.className.indexOf('w-spotlight') < 0) return;
+    w.style.setProperty('--mx', e.clientX + 'px'); w.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+
   /* ---------------- background effects ---------------- */
   var fx = (function () {
     var cv = $('fx'), ctx = cv.getContext('2d'), kind = 'none', parts = [], raf = 0, W = 0, H = 0;
     function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
     function seed() {
-      parts = []; var n = kind === 'stars' ? 120 : kind === 'rain' ? 140 : 80;
+      parts = []; var n = kind === 'stars' ? 120 : kind === 'rain' ? 140 : kind === 'matrix' ? Math.ceil(W / 16) : kind === 'fireflies' ? 45 : 80;
       for (var i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random(), s: Math.random(), p: Math.random() * 6.28 });
     }
     function frame() {
@@ -408,6 +477,16 @@
         if (kind === 'snow') { q.y += .4 + q.s * 1.1; q.x += Math.sin((q.p += .01)) * .4; ctx.globalAlpha = .25 + q.r * .4; ctx.beginPath(); ctx.arc(q.x, q.y, 1 + q.r * 2.2, 0, 6.28); ctx.fill(); }
         else if (kind === 'stars') { ctx.globalAlpha = .15 + Math.abs(Math.sin((q.p += .015 + q.s * .02))) * .6; ctx.fillRect(q.x, q.y, 1 + q.r * 1.5, 1 + q.r * 1.5); }
         else if (kind === 'rain') { q.y += 8 + q.s * 8; ctx.globalAlpha = .12 + q.r * .2; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - 1, q.y + 10 + q.r * 10); ctx.stroke(); }
+        else if (kind === 'sakura') { q.y += .5 + q.s * .9; q.x += Math.sin((q.p += .012)) * .9 + .3; ctx.globalAlpha = .35 + q.r * .4; ctx.fillStyle = '#f7a8c4';
+          ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.p); ctx.beginPath(); ctx.ellipse(0, 0, 3 + q.r * 4, 1.6 + q.r * 2, 0, 0, 6.28); ctx.fill(); ctx.restore(); ctx.fillStyle = ink; }
+        else if (kind === 'fireflies') { q.x += Math.cos((q.p += .01)) * .5; q.y += Math.sin(q.p * 1.3) * .4; ctx.globalAlpha = .2 + Math.abs(Math.sin(q.p * 2 + q.s * 6)) * .7;
+          ctx.fillStyle = '#ffd86b'; ctx.shadowColor = '#ffd86b'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(q.x, q.y, 1.5 + q.r * 1.8, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = ink;
+          if (q.x < -10) q.x = W + 5; if (q.x > W + 10) q.x = -5; }
+        else if (kind === 'matrix') { var col = parts.indexOf(q); q.x = col * 16 + 8; q.y += 2 + q.s * 4; ctx.globalAlpha = .18 + q.r * .35; ctx.font = '14px monospace';
+          ctx.fillText(String.fromCharCode(0x30a0 + ((Math.random() * 96) | 0)), q.x, q.y); }
+        else if (kind === 'confetti') { q.y += 1 + q.s * 1.6; q.x += Math.sin((q.p += .03)) * .8; ctx.globalAlpha = .7;
+          ctx.fillStyle = ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff'][(q.r * 5) | 0]; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.p * 3); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); ctx.fillStyle = ink; }
+        else if (kind === 'hearts') { q.y -= .4 + q.s * .7; q.x += Math.sin((q.p += .01)) * .4; ctx.globalAlpha = .15 + q.r * .35; ctx.font = (10 + q.r * 16) + 'px sans-serif'; ctx.fillText('\u2665', q.x, q.y); }
         else if (kind === 'bubbles') { q.y -= .3 + q.s * .6; q.x += Math.sin((q.p += .008)) * .3; ctx.globalAlpha = .08 + q.r * .12; ctx.beginPath(); ctx.arc(q.x, q.y, 6 + q.r * 18, 0, 6.28); ctx.stroke(); }
         if (q.y > H + 30) { q.y = -20; q.x = Math.random() * W; }
         if (q.y < -40) { q.y = H + 20; q.x = Math.random() * W; }
@@ -587,7 +666,9 @@
     }
     function next() {
       var q = queue(); if (!q.length || (cur && cur.kind === 'live')) return;
-      qi = (qi + 1) % q.length; load(qi, true);
+      if (Site.cfg.music.shuffle && q.length > 2) { var n = qi; while (n === qi) n = (Math.random() * q.length) | 0; qi = n; }
+      else qi = (qi + 1) % q.length;
+      load(qi, true);
     }
     function seek(e) {
       if (!cur || (cur.kind !== 'audio' && cur.kind !== 'spotify')) return;
@@ -849,7 +930,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=5' });
+    var s = h('script', { src: 'assets/editor.js?v=6' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);
@@ -857,8 +938,15 @@
   Site.openLock = openLock;
 
   /* ---------------- start ---------------- */
+  // older saved settings get the new defaults they didn't have yet
+  function migrate(c) {
+    c = c || {};
+    if ((+c.version || 1) < 2) { c.tab = c.tab || {}; c.tab.iconLock = true; c.tab.iconUrl = 'assets/sparkle.png'; c.version = 2; }
+    return c;
+  }
+  Site.migrate = migrate;
   function boot(cfg) {
-    Site.cfg = merge(DEFAULTS, cfg || {});
+    Site.cfg = merge(DEFAULTS, migrate(cfg));
     render(); connect(); music.decide();
   }
   var cached = null;
@@ -868,7 +956,7 @@
     if (!j || Site.editing) return;
     try { localStorage.setItem('vlox.cfg', JSON.stringify(j)); } catch (e) {}
     var prevId = Site.cfg.discordId, prevQ = JSON.stringify(Site.cfg.music);
-    Site.cfg = merge(DEFAULTS, j);
+    Site.cfg = merge(DEFAULTS, migrate(j));
     render();
     if (prevId !== Site.cfg.discordId) connect();
     if (prevQ !== JSON.stringify(Site.cfg.music)) music.reload(); else music.decide();

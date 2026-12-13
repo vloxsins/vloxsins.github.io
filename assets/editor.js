@@ -79,6 +79,14 @@
     var c = h('input', { type: 'color', value: String(get(path) || '#000000').slice(0, 7), oninput: function () { set(path, c.value); t.value = c.value; changed(); } });
     return h('div', { class: 'ed-col' }, [c, h('span', { text: label }), t]);
   }
+  // a colour that can be left empty
+  function colOpt(path, label) {
+    var v = get(path) || '';
+    var t = h('input', { type: 'text', value: v, placeholder: 'none', class: 'ed-hex', oninput: function () {
+      if (!t.value.trim()) { set(path, ''); changed(); } else if (/^#[0-9a-f]{3,8}$/i.test(t.value)) { set(path, t.value); c.value = t.value.slice(0, 7); changed(); } } });
+    var c = h('input', { type: 'color', value: String(v || '#000000').slice(0, 7), oninput: function () { set(path, c.value); t.value = c.value; changed(); } });
+    return h('div', { class: 'ed-col' }, [c, h('span', { text: label }), t]);
+  }
   // a picture, gif, video or song: paste a link or upload a file
   function media(path, label, o) {
     o = o || {};
@@ -224,16 +232,46 @@
     rose: { bg: '#fff6f8', card: '#ffffff', ink: '#2a0f17', soft: '#5c3a44', mute: '#a07c87', line: '#f3d9df', accent: '#e0457b' },
     blood: { bg: '#0d0405', card: '#170809', ink: '#ffe9ea', soft: '#d6a9ac', mute: '#8c5a5e', line: '#3a1518', accent: '#ff2e3c' },
     mint: { bg: '#f3fbf7', card: '#ffffff', ink: '#0d2a1f', soft: '#3c5d50', mute: '#7f9c90', line: '#d4ece1', accent: '#16a36b' },
-    paper: { bg: '#f4efe6', card: '#fbf8f2', ink: '#2b2621', soft: '#5a5148', mute: '#978b7d', line: '#e3d9c9', accent: '#8a5a2b' }
+    paper: { bg: '#f4efe6', card: '#fbf8f2', ink: '#2b2621', soft: '#5a5148', mute: '#978b7d', line: '#e3d9c9', accent: '#8a5a2b' },
+    ocean: { bg: '#eef7ff', card: '#ffffff', ink: '#0a2540', soft: '#3a5a7a', mute: '#7d98b3', line: '#d3e6f7', accent: '#0072ff' },
+    forest: { bg: '#0d1a12', card: '#13241a', ink: '#e6f2ea', soft: '#a9c7b4', mute: '#6b8a76', line: '#22392b', accent: '#4ade80' },
+    lavender: { bg: '#f7f3ff', card: '#ffffff', ink: '#24183d', soft: '#54487a', mute: '#9a8fbf', line: '#e6dcfb', accent: '#8b5cf6' },
+    mocha: { bg: '#1e1611', card: '#2a1f18', ink: '#f3e7dc', soft: '#cdb6a3', mute: '#8f7663', line: '#3d2e24', accent: '#d4a373' },
+    dracula: { bg: '#1e1f29', card: '#282a36', ink: '#f8f8f2', soft: '#c9c9d6', mute: '#6272a4', line: '#383a4a', accent: '#ff79c6' },
+    nord: { bg: '#2e3440', card: '#3b4252', ink: '#eceff4', soft: '#d8dee9', mute: '#8891a5', line: '#4c566a', accent: '#88c0d0' },
+    cyber: { bg: '#05010d', card: '#0d0620', ink: '#f2f0ff', soft: '#c3b8ff', mute: '#6f63a8', line: '#22174a', accent: '#00f0ff' },
+    gold: { bg: '#0c0a06', card: '#15120b', ink: '#fbf3df', soft: '#d9c79a', mute: '#8c7d55', line: '#2e2716', accent: '#f5c542' },
+    sakura: { bg: '#fff5f8', card: '#ffffff', ink: '#3a1a28', soft: '#6e4659', mute: '#b48ea0', line: '#fbdbe6', accent: '#ff7aa8' },
+    slate: { bg: '#e9ecef', card: '#f8f9fa', ink: '#212529', soft: '#495057', mute: '#868e96', line: '#dee2e6', accent: '#343a40' },
+    sunset: { bg: '#1a0f1f', card: '#241529', ink: '#ffeede', soft: '#f3c3a8', mute: '#a17d86', line: '#3a2238', accent: '#ff7b54' },
+    ice: { bg: '#f2fbff', card: '#ffffff', ink: '#0c2733', soft: '#3d6373', mute: '#86a9b8', line: '#d6eef7', accent: '#38bdf8' },
+    void: { bg: '#000000', card: '#050505', ink: '#ffffff', soft: '#bdbdbd', mute: '#6b6b6b', line: '#1a1a1a', accent: '#ffffff' }
   };
-  var FONTS = ['Montserrat', 'Inter', 'Poppins', 'Space Grotesk', 'DM Sans', 'Outfit', 'Sora', 'Manrope', 'Syne', 'Unbounded', 'JetBrains Mono', 'Space Mono', 'Playfair Display', 'Instrument Serif', 'Pixelify Sans', 'VT323'];
+  var GRADS = [['Candy', '#ff6ec4', '#7873f5'], ['Sunset', '#ff512f', '#f09819', '#ffd200'], ['Ocean', '#00c6ff', '#0072ff'], ['Aurora', '#00f5a0', '#00d9f5', '#7f5cff'],
+    ['Fire', '#f12711', '#f5af19'], ['Lime', '#a8ff78', '#78ffd6'], ['Vapor', '#ff00cc', '#333399'], ['Peach', '#ffecd2', '#fcb69f'], ['Mono', '#0b0b0b', '#8a8a8a'],
+    ['Silver', '#e0e0e0', '#ffffff', '#9e9e9e'], ['Blood', '#3a0006', '#ff2e3c'], ['Sakura', '#ffd1dc', '#ff8fb1', '#c86bfa'], ['Night', '#0f2027', '#203a43', '#2c5364'],
+    ['Gold', '#f7971e', '#ffd200'], ['Mint', '#11998e', '#38ef7d'], ['Lavender', '#e0c3fc', '#8ec5fc'], ['Rainbow', '#ff4d4d', '#ffd93d', '#4dff88', '#4dc3ff']];
+  var WALLS = [['none', 'None', 'fa-ban'], ['gradient', 'Moving gradient', 'fa-droplet'], ['aurora', 'Aurora glow', 'fa-wand-magic-sparkles'], ['grid', 'Moving grid', 'fa-border-all'],
+    ['dots', 'Drifting dots', 'fa-braille'], ['waves', 'Ripples', 'fa-water'], ['spotlight', 'Follows the mouse', 'fa-lightbulb']];
+  var EFFECTS = [['none', 'None', 'fa-ban'], ['snow', 'Snow', 'fa-snowflake'], ['stars', 'Stars', 'fa-star'], ['rain', 'Rain', 'fa-cloud-rain'], ['bubbles', 'Bubbles', 'fa-circle'],
+    ['sakura', 'Petals', 'fa-spa'], ['fireflies', 'Fireflies', 'fa-fire-flame-simple'], ['matrix', 'Matrix', 'fa-terminal'], ['confetti', 'Confetti', 'fa-gift'], ['hearts', 'Hearts', 'fa-heart']];
+  var FONTS = ['Montserrat', 'Inter', 'Poppins', 'Space Grotesk', 'DM Sans', 'Outfit', 'Sora', 'Manrope', 'Syne', 'Unbounded', 'JetBrains Mono', 'Space Mono', 'Playfair Display', 'Instrument Serif', 'Pixelify Sans', 'VT323',
+    'Figtree', 'Lexend', 'Nunito', 'Quicksand', 'Rubik', 'Raleway', 'Lato', 'Open Sans', 'Roboto', 'Work Sans', 'Josefin Sans', 'Oswald', 'Kanit', 'Exo 2',
+    'Bricolage Grotesque', 'Archivo', 'Bebas Neue', 'Anton', 'Righteous', 'Orbitron', 'Audiowide', 'Rajdhani', 'Teko', 'Chakra Petch', 'Bungee', 'Monoton',
+    'Press Start 2P', 'Silkscreen', 'Major Mono Display', 'IBM Plex Mono', 'Fira Code', 'Comfortaa', 'Fredoka', 'Baloo 2',
+    'Cormorant Garamond', 'DM Serif Display', 'Libre Baskerville', 'Abril Fatface', 'Lobster', 'Pacifico', 'Dancing Script', 'Caveat', 'Permanent Marker', 'Shadows Into Light', 'Gloria Hallelujah'];
   var LINKS = [['discord', 'Discord'], ['tiktok', 'TikTok'], ['roblox', 'Roblox'], ['youtube', 'YouTube'], ['x', 'X / Twitter'], ['instagram', 'Instagram'], ['github', 'GitHub'],
     ['spotify', 'Spotify'], ['steam', 'Steam'], ['twitch', 'Twitch'], ['kick', 'Kick'], ['snapchat', 'Snapchat'], ['telegram', 'Telegram'], ['soundcloud', 'SoundCloud'], ['reddit', 'Reddit'],
-    ['pinterest', 'Pinterest'], ['guns', 'Guns.lol'], ['email', 'Email'], ['website', 'Website'], ['link', 'Link'], ['custom', 'Custom icon']];
+    ['pinterest', 'Pinterest'], ['guns', 'Guns.lol'], ['facebook', 'Facebook'], ['threads', 'Threads'], ['bluesky', 'Bluesky'], ['linkedin', 'LinkedIn'],
+    ['whatsapp', 'WhatsApp'], ['paypal', 'PayPal'], ['cashapp', 'Cash App'], ['kofi', 'Ko-fi'], ['patreon', 'Patreon'], ['tumblr', 'Tumblr'], ['mastodon', 'Mastodon'],
+    ['medium', 'Medium'], ['behance', 'Behance'], ['dribbble', 'Dribbble'], ['figma', 'Figma'], ['itch', 'itch.io'], ['xbox', 'Xbox'], ['playstation', 'PlayStation'],
+    ['battlenet', 'Battle.net'], ['minecraft', 'Minecraft'], ['namemc', 'NameMC'], ['lastfm', 'Last.fm'], ['applemusic', 'Apple Music'], ['vk', 'VK'], ['linktree', 'Linktree'],
+    ['phone', 'Phone'], ['email', 'Email'], ['website', 'Website'], ['link', 'Link'], ['custom', 'Custom icon']];
 
   var TABS = [
     ['profile', 'Profile', 'fa-user'], ['picture', 'Picture', 'fa-circle-user'], ['banner', 'Banner', 'fa-image'], ['theme', 'Theme', 'fa-palette'],
-    ['tab', 'Tab', 'fa-window-maximize'], ['links', 'Links', 'fa-link'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
+    ['gradient', 'Gradient', 'fa-droplet'], ['fonts', 'Fonts', 'fa-font'], ['wallpaper', 'Wallpaper', 'fa-mountain-sun'],
+    ['tab', 'Tab', 'fa-window-maximize'], ['links', 'Socials', 'fa-hashtag'], ['badges', 'Badges', 'fa-certificate'], ['music', 'Music', 'fa-music'],
     ['widgets', 'Widgets', 'fa-table-cells-large'], ['stickers', 'Stickers', 'fa-note-sticky'], ['more', 'More', 'fa-sliders'], ['publish', 'Publish', 'fa-cloud-arrow-up']
   ];
 
@@ -286,10 +324,49 @@
           chk('hero.bannerLock', 'Lock banner', 'On: shows the banner below. Off: uses your profile picture and changes with it.'),
           media('hero.bannerUrl', 'Banner picture or video', { lock: 'hero.bannerLock', hint: 'Picture, GIF, or an MP4 or WebM video.' }),
           chk('hero.halftone', 'Halftone dots effect')]),
-        group('Page background', [media('theme.bgImage', 'Background picture or video', { hint: 'Leave empty for a plain colour.' }),
+        note('The page background, live wallpapers and video wallpapers are in the Wallpaper tab.')
+      ];
+    },
+    wallpaper: function () {
+      var walls = h('div', { class: 'ed-presets' }, WALLS.map(function (w) {
+        return h('button', { type: 'button', class: (get('theme.wallpaper') || 'none') === w[0] ? 'on' : '', onclick: function () { set('theme.wallpaper', w[0]); changed(); draw(); } }, [h('i', { class: 'fa-solid ' + w[2] }), w[1]]);
+      }));
+      var fxs = h('div', { class: 'ed-presets' }, EFFECTS.map(function (w) {
+        return h('button', { type: 'button', class: (get('theme.effect') || 'none') === w[0] ? 'on' : '', onclick: function () { set('theme.effect', w[0]); changed(); draw(); } }, [h('i', { class: 'fa-solid ' + w[2] }), w[1]]);
+      }));
+      return [
+        group('Live wallpaper', [note('Moving backgrounds drawn on the page. They use your gradient colours from the Gradient tab.'), walls,
+          rng('theme.wallSpeed', 'Speed', 0.2, 3, 0.1, 'x')]),
+        group('Picture or video wallpaper', [media('theme.bgImage', 'Picture, GIF or video', { ph: 'upload, or paste a picture, MP4 or YouTube link', hint: 'MP4 and WebM uploads play muted on a loop. A YouTube link plays muted behind the page. Leave empty for none.' }),
           rng('theme.bgDim', 'Darken', 0, 90, 1, '%'), rng('theme.bgBlur', 'Blur', 0, 40, 1, 'px'),
-          chk('theme.glass', 'Glass cards', 'See-through blurred cards, looks best with a background.'),
-          sel('theme.effect', 'Moving effect', [['none', 'None'], ['snow', 'Snow'], ['stars', 'Twinkling stars'], ['rain', 'Rain'], ['bubbles', 'Bubbles']])])
+          chk('theme.glass', 'Glass cards', 'See-through blurred cards, looks best with a wallpaper.')]),
+        group('Falling and floating effects', [fxs])
+      ];
+    },
+    gradient: function () {
+      var row = h('div', { class: 'ed-presets ed-grads' }, GRADS.map(function (g) {
+        return h('button', { type: 'button', title: g[0], style: 'background:linear-gradient(135deg,' + g.slice(1).filter(Boolean).join(',') + ');color:#fff', onclick: function () {
+          set('theme.grad.a', g[1]); set('theme.grad.b', g[2]); set('theme.grad.c', g[3] || ''); changed(); draw();
+        } }, [g[0]]);
+      }));
+      var g = get('theme.grad') || {};
+      var prev = h('div', { class: 'ed-gprev', style: 'background:linear-gradient(' + (+g.angle || 0) + 'deg,' + [g.a, g.b, g.c].filter(Boolean).join(',') + ')' });
+      return [
+        group('Pick a gradient', [row, prev]),
+        group('Your colours', [col('theme.grad.a', 'First colour'), col('theme.grad.b', 'Second colour'), colOpt('theme.grad.c', 'Third colour (optional)'),
+          rng('theme.grad.angle', 'Direction', 0, 360, 5, '°'), chk('theme.grad.animate', 'Make it move', 'The colours slowly shift back and forth.')]),
+        group('Use the gradient on', [chk('theme.gradBg', 'Page background'), chk('theme.gradName', 'Your name and the big typing text'),
+          chk('theme.gradSocials', 'Social icons'), chk('theme.gradBadges', 'Badges'), chk('theme.gradBorder', 'Card borders'), chk('theme.gradButtons', 'Play and credit buttons')])
+      ];
+    },
+    fonts: function () {
+      var all = FONTS.map(function (f) { return [f, f]; }), opt = [['', 'Same as the page']].concat(all);
+      return [
+        group('Fonts', [note('Every font is free from Google Fonts and loads for visitors automatically.'),
+          sel('theme.font', 'Whole page', all), sel('theme.fontName', 'Your name and the big typing text', opt), sel('theme.fontMsg', 'Messages: description, bio, status and lyrics', opt),
+          sel('theme.fontWidgets', 'Widgets and the music player', opt), sel('theme.fontSocials', 'Socials', opt)]),
+        group('Preview', [h('div', { class: 'ed-fprev', style: 'font-family:"' + (get('theme.fontName') || get('theme.font')) + '"' }, ['Vloxsin']),
+          h('p', { class: 'ed-fprev2', style: 'font-family:"' + (get('theme.fontMsg') || get('theme.font')) + '"', text: 'If I die unknown and a virgin atleast I tried' })])
       ];
     },
     theme: function () {
@@ -304,7 +381,7 @@
         group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),
           col('theme.mute', 'Faded text'), col('theme.line', 'Lines'), col('theme.accent', 'Accent')]),
         group('Style', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card'], ['bubble', 'Card with your Discord status as a thought bubble']]),
-          note('Long card hides the Discord status panel and puts other widgets under the card.'), sel('theme.font', 'Font', FONTS.map(function (f) { return [f, f]; })), rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'),
+          note('Long card hides the Discord status panel and puts other widgets under the card.'), rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'),
           chk('theme.dots', 'Section dots on the right')]),
         group('Enter screen', [chk('enter.show', 'Show "click to enter"', 'Clicking it also starts the music.'), txt('enter.text', 'Enter text')])
       ];
@@ -315,10 +392,25 @@
         media('tab.iconUrl', 'Tab icon', { lock: 'tab.iconLock', hint: 'A small square picture works best.' })])];
     },
     links: function () {
-      return [group('Connections', [list('links', function (p, it) {
-        return [sel(p + '.type', 'Type', LINKS, null, draw), txt(p + '.label', 'Text'), txt(p + '.url', 'Link'),
-          it.type === 'custom' ? txt(p + '.icon', 'Icon', { ph: 'fa-brands fa-whatsapp', hint: 'Any Font Awesome icon name.' }) : null];
-      }, [['Add connection', { type: 'link', label: '', url: '' }]], 'No connections yet.')])];
+      var quick = ['youtube', 'tiktok', 'instagram', 'x', 'discord', 'roblox', 'twitch', 'spotify', 'github', 'steam', 'snapchat', 'guns'].map(function (k) {
+        var n = LINKS.filter(function (l) { return l[0] === k; })[0];
+        return ['+ ' + n[1], { type: k, label: n[1], url: '' }];
+      });
+      quick.push(['+ Other', { type: 'link', label: '', url: '' }]);
+      return [
+        group('Look', [sel('socials.style', 'Style', [['chips', 'Logo and name'], ['icons', 'Logos only'], ['pills', 'Logo and name in bubbles'], ['big', 'Big tiles']]),
+          sel('socials.color', 'Logo colour', [['ink', 'Black (your text colour)'], ['brand', 'Each app\'s own colour'], ['custom', 'One colour I pick'], ['gradient', 'My gradient']], null, draw),
+          get('socials.color') === 'custom' ? col('socials.custom', 'Colour') : null,
+          rng('socials.size', 'Logo size', 12, 40, 1, 'px'),
+          note('Fonts for socials are in the Fonts tab. You can also give one social its own colour or font below.')]),
+        group('Your socials', [note('Add as many as you like, even several YouTube or TikTok accounts. Drag order with the arrows.'),
+          list('links', function (p, it) {
+            return [sel(p + '.type', 'App', LINKS, null, draw), txt(p + '.label', 'Name shown', { ph: 'like @vloxsins' }), txt(p + '.url', 'Link', { ph: 'https://…' }),
+              it.type === 'custom' ? txt(p + '.icon', 'Icon', { ph: 'fa-brands fa-whatsapp', hint: 'Any Font Awesome icon name.' }) : null,
+              colOpt(p + '.color', 'Own colour (optional)'),
+              sel(p + '.font', 'Own font (optional)', [['', 'Same as the other socials']].concat(FONTS.map(function (f) { return [f, f]; })))];
+          }, quick, 'No socials yet.')])
+      ];
     },
     badges: function () {
       var adders = BADGES.map(function (b) { return ['+ ' + b[0], { label: b[0], icon: b[1], color: b[2], show: true }]; });
@@ -334,7 +426,7 @@
       return [
         group('Player', [chk('music.show', 'Show the lyrics player'),
           sel('music.mode', 'What it plays', [['live', 'Follow my Spotify, play my songs when I\'m not listening'], ['locked', 'Lock to my songs, ignore Spotify']], 'mode'),
-          chk('music.lyrics', 'Synced lyrics', null, 'lyrics'), chk('music.autoplay', 'Start my songs when someone enters'),
+          chk('music.lyrics', 'Synced lyrics', null, 'lyrics'), chk('music.autoplay', 'Start my songs when someone enters'), chk('music.shuffle', 'Shuffle my songs'),
           rng('music.volume', 'Volume', 0, 1, 0.05, '')]),
         group('My songs', [note('Paste Spotify song links, a playlist or album, or upload an MP3. Spotify plays full songs only for visitors signed in to Spotify, everyone else gets a 30 second preview. MP3s always play in full.'),
           list('music.queue', function (p, it) {
@@ -369,19 +461,23 @@
       }, types.map(function (t) { return ['+ ' + t[0], t[1]]; }), 'No widgets.')])];
     },
     stickers: function () {
-      return [group('Stickers', [note('Stickers float over the page. While the editor is open you can drag them around on the page.'),
+      function rand() { return { section: Math.random() < .5 ? 'top' : 'info', x: +(5 + Math.random() * 90).toFixed(1), y: +(8 + Math.random() * 84).toFixed(1), rot: Math.round(Math.random() * 50 - 25) }; }
+      return [group('Stickers', [note('Stickers are pictures or GIFs you can place anywhere on the page. While the editor is open, drag them around on the page.'),
+        h('div', { class: 'ed-row' }, [btn('Add one at a random spot', function () {
+          set('stickers', (get('stickers') || []).concat([Object.assign({ src: '', size: 110, opacity: 1, back: false, float: true }, rand())])); changed(); draw();
+        }), btn('Scatter all randomly', function () { (get('stickers') || []).forEach(function (st) { Object.assign(st, rand()); }); changed(); draw(); })]),
         list('stickers', function (p) {
           return [media(p + '.src', 'Sticker picture or GIF'), sel(p + '.section', 'On', [['info', 'Profile screen'], ['top', 'First screen']]),
             rng(p + '.size', 'Size', 20, 500, 1, 'px'), rng(p + '.rot', 'Rotation', -180, 180, 1, '°'), rng(p + '.opacity', 'Opacity', 0.1, 1, 0.05, ''),
             rng(p + '.x', 'Left to right', 0, 100, 0.5, '%'), rng(p + '.y', 'Top to bottom', 0, 100, 0.5, '%'),
-            chk(p + '.back', 'Behind the cards'), chk(p + '.float', 'Float up and down')];
+            chk(p + '.back', 'Behind the cards'), chk(p + '.float', 'Float up and down'), chk(p + '.spin', 'Spin slowly'), chk(p + '.hide', 'Hide on phones')];
         }, [['Add sticker', { src: '', section: 'info', x: 15, y: 20, size: 120, rot: -8, opacity: 1, back: false, float: true }]], 'No stickers yet.')])];
     },
     more: function () {
       var nc = h('input', { type: 'password', placeholder: 'new code', autocomplete: 'new-password' });
       var imp = h('input', { type: 'file', accept: 'application/json,.json', style: 'display:none', onchange: function () {
         var f = imp.files[0]; if (!f) return;
-        f.text().then(function (t) { Site.cfg = Site.merge(Site.defaults, JSON.parse(t)); changed('music'); Site.reconnect(); draw(); status('imported, publish to keep it', 'warn'); })
+        f.text().then(function (t) { Site.cfg = Site.merge(Site.defaults, Site.migrate(JSON.parse(t))); changed('music'); Site.reconnect(); draw(); status('imported, publish to keep it', 'warn'); })
           .catch(function () { status('that file isn\'t a site file', 'bad'); });
       } });
       return [
@@ -440,19 +536,30 @@
   }
 
   /* ---------- panel ---------- */
+  var navDragged = false;
+  function slide(dir) { var nav = panel.querySelector('.ed-tabs'); nav.scrollBy({ left: dir * nav.clientWidth * .7, behavior: 'smooth' }); }
+  function arrows() {
+    if (!panel) return; var nav = panel.querySelector('.ed-tabs'), w = panel.querySelector('.ed-tabwrap');
+    w.classList.toggle('can-l', nav.scrollLeft > 4); w.classList.toggle('can-r', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 4);
+  }
   function draw() {
     if (!panel) return;
     var nav = panel.querySelector('.ed-tabs'); nav.innerHTML = '';
+    var keep = nav.scrollLeft;
     TABS.forEach(function (t) {
-      nav.appendChild(h('button', { type: 'button', class: t[0] === tab ? 'on' : '', onclick: function () { tab = t[0]; draw(); } }, [h('i', { class: 'fa-solid ' + t[2] }), t[1]]));
+      nav.appendChild(h('button', { type: 'button', class: t[0] === tab ? 'on' : '', onclick: function () { if (navDragged) return; tab = t[0]; draw(); } }, [h('i', { class: 'fa-solid ' + t[2] }), t[1]]));
     });
+    nav.scrollLeft = keep;
+    var on = nav.querySelector('.on');
+    if (on) { var l = on.offsetLeft - nav.offsetLeft, r = l + on.offsetWidth; if (l < nav.scrollLeft + 30 || r > nav.scrollLeft + nav.clientWidth - 30) nav.scrollTo({ left: l - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
+    arrows();
     var y = body.scrollTop; body.innerHTML = '';
     Site.onPresence = null;
     pages[tab]().forEach(function (n) { if (n) body.appendChild(n); });
     body.scrollTop = y;
   }
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=5' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=6' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     panel = h('aside', { class: 'ed', 'aria-label': 'Site editor' }, [
@@ -460,10 +567,20 @@
         h('div', { class: 'ed-hb' }, [btn('Publish', publish, 'primary'),
           h('button', { type: 'button', class: 'ed-x', title: 'Hide editor', onclick: function () { panel.classList.toggle('min'); } }, [h('i', { class: 'fa-solid fa-eye' })]),
           h('button', { type: 'button', class: 'ed-x', title: 'Close', onclick: close }, [h('i', { class: 'fa-solid fa-xmark' })])])]),
-      h('nav', { class: 'ed-tabs', 'data-lenis-prevent': '' }),
+      h('div', { class: 'ed-tabwrap' }, [
+        h('button', { type: 'button', class: 'ed-arr l', title: 'Earlier tabs', onclick: function () { slide(-1); } }, [h('i', { class: 'fa-solid fa-chevron-left' })]),
+        h('nav', { class: 'ed-tabs', 'data-lenis-prevent': '' }),
+        h('button', { type: 'button', class: 'ed-arr r', title: 'More tabs', onclick: function () { slide(1); } }, [h('i', { class: 'fa-solid fa-chevron-right' })])]),
       body
     ]);
     document.body.appendChild(panel);
+    // the tab row slides: arrows, drag with mouse or finger, or the mouse wheel
+    var nav = panel.querySelector('.ed-tabs'), sx = 0, sl = 0, down = false;
+    nav.addEventListener('scroll', arrows, { passive: true });
+    nav.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    nav.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; navDragged = false; sx = e.clientX; sl = nav.scrollLeft; });
+    addEventListener('pointermove', function (e) { if (!down) return; var d = e.clientX - sx; if (Math.abs(d) > 5) { navDragged = true; nav.classList.add('drag'); } if (navDragged) nav.scrollLeft = sl - d; });
+    addEventListener('pointerup', function () { if (!down) return; down = false; nav.classList.remove('drag'); setTimeout(function () { navDragged = false; }, 0); });
     addEventListener('beforeunload', function (e) { if (usedPaths().length) { e.preventDefault(); e.returnValue = ''; } });
   }
   function open() {
@@ -471,7 +588,7 @@
     // pick up where you left off on this device
     var d = null; try { d = JSON.parse(localStorage.getItem(LS.draft) || 'null'); } catch (e) {}
     if (d && JSON.stringify(d) !== JSON.stringify(Site.cfg) && !Site.editing) {
-      Site.cfg = Site.merge(Site.defaults, d); Site.render(); Site.reconnect(); Site.music.reload();
+      Site.cfg = Site.merge(Site.defaults, Site.migrate(d)); Site.render(); Site.reconnect(); Site.music.reload();
     }
     Site.editing = true; document.body.classList.add('editing'); panel.classList.add('open'); panel.classList.remove('min');
     Site.onEdit = function (part) { changed(part); if (tab === 'stickers') draw(); };

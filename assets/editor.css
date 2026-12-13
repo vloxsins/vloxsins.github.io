@@ -64,3 +64,21 @@
   .ed.open.min { transform: translateY(calc(100% - 64px)); }
   .ed.min .ed-hb { position: static; flex-direction: row; }
 }
+
+/* sliding tab row */
+.ed-tabwrap { position: relative; flex: none; border-bottom: 1px solid var(--line); }
+.ed-tabwrap .ed-tabs { border-bottom: 0; cursor: grab; scroll-behavior: auto; }
+.ed-tabs.drag { cursor: grabbing; user-select: none; }
+.ed-tabs.drag button { pointer-events: none; }
+.ed-arr { position: absolute; top: 0; bottom: 0; width: 44px; border: 0; z-index: 2; cursor: pointer; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 12px; }
+.ed-arr.l { left: 0; background: linear-gradient(90deg, var(--card) 55%, transparent); text-align: left; padding-left: 12px; }
+.ed-arr.r { right: 0; background: linear-gradient(270deg, var(--card) 55%, transparent); text-align: right; padding-right: 12px; }
+.ed-tabwrap.can-l .ed-arr.l, .ed-tabwrap.can-r .ed-arr.r { opacity: 1; pointer-events: auto; }
+.ed-presets button.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ed-grads button { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); border: 0; }
+.ed-gprev { height: 54px; border-radius: 14px; border: 1px solid var(--line); }
+.ed-fprev { font-size: 30px; font-weight: 700; }
+.ed-fprev2 { margin: 0; font-size: 14px; color: var(--soft); }
+.ed-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ed-presets button:not([style]) { border-color: var(--line); background: var(--bg); color: var(--ink); text-transform: none; }
+.ed-presets button:not([style]) i { width: auto; height: auto; border-radius: 0; font-size: 15px; }

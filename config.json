@@ -1,12 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "lockHash": "8b3f326cff9eee66589a066a667f8d522ee6668b1ae92d4387a35b67dca3863c",
   "discordId": "920553087696011285",
   "tab": {
     "title": "Vloxsin",
     "typing": false,
-    "iconLock": false,
-    "iconUrl": "assets/favicon.png"
+    "iconLock": true,
+    "iconUrl": "assets/sparkle.png"
   },
   "enter": {
     "show": true,
