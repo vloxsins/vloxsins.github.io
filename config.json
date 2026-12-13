@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "lockHash": "8b3f326cff9eee66589a066a667f8d522ee6668b1ae92d4387a35b67dca3863c",
   "discordId": "920553087696011285",
   "tab": {
@@ -45,11 +45,16 @@
       "animate": true
     },
     "gradBg": false,
-    "gradName": true,
-    "gradSocials": false,
-    "gradBadges": false,
     "gradButtons": false,
-    "gradBorder": false
+    "gradBorder": false,
+    "tg": {
+      "name": {
+        "use": "main"
+      },
+      "type": {
+        "use": "main"
+      }
+    }
   },
   "hero": {
     "show": true,
@@ -139,6 +144,7 @@
     "autoplay": true,
     "volume": 0.3,
     "shuffle": false,
+    "embedBar": "hide",
     "queue": [
       {
         "url": "https://open.spotify.com/album/4BHrkOnaTMabgNf5pZkpEO?si=wzE-mBICTs6TpRdELd2prQ",
@@ -155,12 +161,25 @@
     },
     {
       "type": "video",
-      "url": "https://www.youtube.com/watch?v=M_GjyUq6F6c"
+      "url": "https://www.youtube.com/watch?v=M_GjyUq6F6c",
+      "hideControls": true,
+      "dim": true,
+      "showTitle": false
     }
   ],
   "stickers": [],
   "credit": {
     "text": "designed by",
     "name": "hail codax!"
+  },
+  "views": {
+    "show": true,
+    "extra": 0,
+    "label": "views",
+    "icon": true,
+    "compact": false,
+    "count": "daily",
+    "keep": false,
+    "size": 13
   }
 }
