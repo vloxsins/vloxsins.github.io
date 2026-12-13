@@ -30,7 +30,7 @@
     "glass": false,
     "effect": "none",
     "dots": true,
-    "layout": "panel"
+    "layout": "bubble"
   },
   "hero": {
     "show": true,
@@ -56,8 +56,8 @@
     "tagline": "If I die unknown and a virgin atleast I tried",
     "location": "Earth",
     "bio": [
-      "Hi, I'm Vloxsin, also caulculas on Discord. I make Roblox games and build things on the side, from games and apps to whatever idea shows up next.",
-      "Most of my time goes into Block's Co, the Roblox dev group I run with a partner. If you want to see what we're working on, come find us on Roblox or Discord."
+      "Hey, I go by a few names, but most people know me as Codax. I’m a content creator known for Minecraft YouTuber roleplay, with connections across the community—from creators and public figures to developers. I also work on Roblox games like Mirror’s Line and Flip It! and have tried other projects, including apps and games like Roblast, Lucent, and Meg Beyond. I create content across different apps and games, so check out my socials.",
+      "I’ve competed at a high level in multiple titles: in 2025, I reached Arch in Rivals, Division 2 in competitive Fortnite, and held #1 OCE and #1 OCE Overall. I’ve also reached over one million combined across platforms."
     ]
   },
   "badges": [
