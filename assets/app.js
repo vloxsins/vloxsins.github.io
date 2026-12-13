@@ -9,7 +9,7 @@
     tab: { title: 'Vloxsin', typing: false, iconLock: true, iconUrl: 'assets/sparkle.png' },
     enter: { show: true, text: 'click to enter' },
     theme: { preset: 'light', bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b',
-      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel',
+      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel', media: 'side',
       wallpaper: 'none', wallSpeed: 1, fontName: '', fontMsg: '', fontWidgets: '', fontSocials: '',
       grad: { a: '#ff6ec4', b: '#7873f5', c: '', angle: 135, animate: true }, gradBg: false, gradButtons: false, gradBorder: false, tg: {} },
     hero: { show: true, words: ['vloxsin', 'caulculas', 'fear.moe.page'], cue: 'scroll for information', bannerLock: false, bannerUrl: '', halftone: true },
@@ -361,6 +361,7 @@
     box.classList.toggle('none', !shown);
     $('grid').classList.toggle('has-side', lay !== 'long' && shown > 0);
     $('mrow').classList.toggle('has-w', lay === 'long' && shown > 0);
+    $('mrow').classList.toggle('stack', lay === 'long' && shown > 0 && Site.cfg.theme.media === 'stack');
     clearInterval(clockTimer);
     if (document.querySelector('[data-tz]')) { tickClocks(); clockTimer = setInterval(tickClocks, 1000); }
   }
@@ -794,7 +795,8 @@
       var it = queue()[i]; if (!it) return;
       var info = spInfo(it.url);
       cur = { queueIndex: i, url: it.url, title: it.title || '', artist: it.artist || '', cover: it.cover || '' };
-      if (info && info.type === 'track') cur.kind = 'spotify';
+      // with Spotify's player turned off, albums and playlists also play through the site's own player
+      if (info && (info.type === 'track' || (Site.cfg.music.embedBar === 'hide' && /^(album|playlist)$/.test(info.type)))) cur.kind = 'spotify';
       else if (info) cur.kind = 'embed';
       else cur.kind = 'audio';
       if (!cur.title) cur.title = info ? (info.type === 'track' ? 'Loading…' : 'My ' + info.type) : decodeURIComponent(String(it.url).split('/').pop().replace(/\.[a-z0-9]+$/i, ''));
@@ -1183,7 +1185,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=8' });
+    var s = h('script', { src: 'assets/editor.js?v=9' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

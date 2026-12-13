@@ -423,6 +423,7 @@
       }));
       return [
         group('Layout', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card, widgets next to the music'], ['bubble', 'Card with your Discord status as a thought bubble']]),
+          sel('theme.media', 'Video and music (long layout)', [['side', 'Side by side'], ['stack', 'Video across the whole width, music below it']]),
           note('Your profile, music player, widgets and the designed by button share the second screen when they fit. When they don\'t, the music and widgets get a third screen.')]),
         group('Theme', [row]),
         group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),
@@ -513,8 +514,8 @@
           sel('music.mode', 'What it plays', [['live', 'Follow my Spotify, play my songs when I\'m not listening'], ['locked', 'Lock to my songs, ignore Spotify']], 'mode'),
           chk('music.lyrics', 'Synced lyrics', null, 'lyrics'), chk('music.autoplay', 'Start my songs when someone enters'), chk('music.shuffle', 'Shuffle my songs'),
           rng('music.volume', 'Volume', 0, 1, 0.05, '')]),
-        group('Spotify\'s own bar', [sel('music.embedBar', 'Spotify\'s grey player bar', [['auto', 'Show it only if a browser won\'t start the song'], ['hide', 'Never show it']], 'mode'),
-          note('Hidden, your own play button still plays the song. Spotify playlists and albums always need Spotify\'s bar, single songs don\'t.')]),
+        group('Spotify\'s own player', [sel('music.embedBar', 'Spotify\'s player with the cover and the green logo', [['auto', 'Show it for albums and playlists, or if a browser won\'t start the song'], ['hide', 'Never show it']], 'music'),
+          note('Hidden, the song, the album or the playlist plays through your own music card with its lyrics, and visitors press your play button.')]),
         group('My songs', [note('Paste Spotify song links, a playlist or album, or upload an MP3. Spotify plays full songs only for visitors signed in to Spotify, everyone else gets a 30 second preview. MP3s always play in full.'),
           list('music.queue', function (p, it) {
             return [media(p + '.url', 'Spotify link or song file', { audio: true, accept: 'audio/*', part: 'music', ph: 'https://open.spotify.com/track/…',

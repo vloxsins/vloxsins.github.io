@@ -348,3 +348,6 @@ body.placing, body.placing * { cursor: crosshair !important; }
 body.placing .views { opacity: 0; }
 @media (max-width: 640px) { .views { left: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { .views { transition: none; } }
+
+/* video and music stacked: the video fills the row, the music card runs along the bottom */
+.mrow.has-w.stack { grid-template-columns: minmax(0, 1fr); align-items: stretch; width: min(100%, calc(66svh * 16 / 9)); margin-inline: auto; }
