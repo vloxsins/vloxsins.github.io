@@ -89,10 +89,14 @@
       prev.style.display = '';
       prev.appendChild(/\.(mp4|webm|mov)(\?|$)/i.test(v) ? h('video', { src: v, muted: true, autoplay: true, loop: true, playsinline: true }) : h('img', { src: v, alt: '' }));
     }
-    var i = h('input', { type: 'text', value: get(path) || '', placeholder: o.ph || 'paste a link, or upload', oninput: function () { set(path, i.value.trim()); show(); changed(o.part); } });
+    // picking a picture turns its lock on, so it shows instead of the live Discord one
+    function lockOn() { if (o.lock && get(path) && !get(o.lock)) { set(o.lock, true); return true; } }
+    var i = h('input', { type: 'text', value: get(path) || '', placeholder: o.ph || 'paste a link, or upload',
+      oninput: function () { set(path, i.value.trim()); var l = lockOn(); show(); changed(o.lockPart && l ? o.lockPart : o.part); },
+      onchange: function () { if (o.lock) draw(); } });
     var file = h('input', { type: 'file', accept: o.accept || 'image/*,video/mp4,video/webm', style: 'display:none', onchange: function () {
       var f = file.files[0]; if (!f) return;
-      stage(f).then(function (p) { i.value = p; set(path, p); show(); changed(o.part); if (o.after) o.after(f); });
+      stage(f).then(function (p) { i.value = p; set(path, p); var l = lockOn(); show(); changed(o.lockPart && l ? o.lockPart : o.part); if (o.after) o.after(f); if (l) draw(); }, function () {});
       file.value = '';
     } });
     show();
@@ -140,8 +144,10 @@
   }
   function b64text(s) { var b = new TextEncoder().encode(s), out = ''; for (var i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(out); }
   function gh(method, path, payload) {
+    // no-store: the browser otherwise reuses GitHub's answer for a minute, which hands back an old version id
     return fetch('https://api.github.com/repos/' + repo() + '/contents/' + path, {
-      method: method, headers: { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      method: method, cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
       body: payload ? JSON.stringify(payload) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -150,35 +156,57 @@
       });
     });
   }
-  function sha(path) { return gh('GET', path + '?ref=' + encodeURIComponent(branch())).then(function (j) { return j.sha; }, function (e) { if (e.status === 404) return null; throw e; }); }
+  function sha(path) {
+    return gh('GET', path + '?ref=' + encodeURIComponent(branch()) + '&t=' + Date.now()).then(function (j) { return j.sha; }, function (e) { if (e.status === 404) return null; throw e; });
+  }
+  var lastSha = null;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // save config.json against the newest version on GitHub, trying again if GitHub says it changed meanwhile
+  function saveConfig(text, tries) {
+    return sha('config.json').then(function (s) {
+      var payload = { message: 'Update the site from the editor', content: b64text(text), branch: branch() };
+      if (s) payload.sha = s;
+      return gh('PUT', 'config.json', payload);
+    }).then(function (j) { lastSha = j && j.content && j.content.sha; return j; }, function (e) {
+      if ((e.status === 409 || e.status === 422) && tries < 4) return wait(1200 * (tries + 1)).then(function () { return saveConfig(text, tries + 1); });
+      throw e;
+    });
+  }
 
   function usedPaths() { var s = JSON.stringify(Site.cfg); return Object.keys(pending).filter(function (p) { return s.indexOf(p) >= 0; }); }
 
+  var busy = null;
   function publish() {
+    if (busy) return busy;   // one publish at a time
     if (!token()) { tab = 'publish'; draw(); status('add your GitHub key below first', 'bad'); return; }
     var files = usedPaths(), done = 0;
     status('publishing…', 'warn');
+    document.querySelectorAll('.ed .ed-btn.primary').forEach(function (b) { b.disabled = true; });
     var chain = Promise.resolve();
     files.forEach(function (p) {
       chain = chain.then(function () { return b64file(pending[p]); }).then(function (c) {
         status('uploading files ' + (++done) + '/' + files.length + '…', 'warn');
-        return gh('PUT', p, { message: 'Upload ' + p.split('/').pop() + ' from the site editor', content: c, branch: branch() });
+        return gh('PUT', p, { message: 'Upload ' + p.split('/').pop() + ' from the site editor', content: c, branch: branch() })
+          .catch(function (e) { if (e.status === 422) return null; throw e; });   // already uploaded by an earlier try
       }).then(function () { delete pending[p]; });
     });
     var out = JSON.parse(JSON.stringify(Site.cfg));
-    return chain.then(function () { return sha('config.json'); }).then(function (s) {
-      var payload = { message: 'Update the site from the editor', content: b64text(JSON.stringify(out, null, 2) + '\n'), branch: branch() };
-      if (s) payload.sha = s;
-      return gh('PUT', 'config.json', payload);
-    }).then(function () {
-      published = out; dirty = false;
-      try { localStorage.setItem('vlox.cfg', JSON.stringify(out)); localStorage.removeItem(LS.draft); } catch (e) {}
+    busy = chain.then(function () { status('saving…', 'warn'); return saveConfig(JSON.stringify(out, null, 2) + '\n', 0); }).then(function () {
+      published = out; dirty = JSON.stringify(Site.cfg) !== JSON.stringify(published);
+      try { localStorage.setItem('vlox.cfg', JSON.stringify(out)); if (!dirty) localStorage.removeItem(LS.draft); } catch (e) {}
       status('published, everyone sees it in about a minute', 'ok');
     }).catch(function (e) {
       if (!e) return;
-      var m = e.status === 401 ? 'GitHub turned the key down. Check it in the Publish tab.' : e.status === 403 || e.status === 404 ? 'This key can\'t write to ' + repo() + '. Give it Contents: Read and write on that repository.' : (e.message || 'publishing failed');
+      var m = e.status === 401 ? 'GitHub turned the key down. Check it in the Publish tab.'
+        : e.status === 403 || e.status === 404 ? 'This key can\'t write to ' + repo() + '. Give it Contents: Read and write on that repository.'
+        : e.status === 409 || e.status === 422 ? 'GitHub was still busy with your last save. Press Publish again in a few seconds.'
+        : (e.message || 'publishing failed');
       status(m, 'bad');
+    }).then(function () {
+      busy = null;
+      document.querySelectorAll('.ed .ed-btn.primary').forEach(function (b) { b.disabled = false; });
     });
+    return busy;
   }
 
   /* ---------- tabs ---------- */
@@ -222,6 +250,8 @@
       var ly = h('small', { class: 'ed-h', text: lanyardLine() });
       Site.onPresence = function () { ly.textContent = lanyardLine(); };
       return [
+        group('Layout', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card'], ['bubble', 'Card with your Discord status as a thought bubble']]),
+          note('Long card hides the Discord status panel and puts other widgets under the card.')]),
         group('Name', [txt('profile.name', 'Display name'),
           chk('profile.nameLock', 'Lock name', 'On: always shows the name above. Off: shows your Discord display name and changes with it.')]),
         group('About', [txt('profile.tagline', 'Description'), txt('profile.location', 'Location', { hint: 'Leave empty to hide it.' }),
@@ -235,13 +265,13 @@
       return [
         group('Profile picture', [
           chk('profile.avatarLock', 'Lock picture', 'On: keeps the picture below even when you change it on Discord. Off: follows your Discord picture live.', null, draw),
-          media('profile.avatarUrl', 'Locked picture', { hint: 'Pictures and GIFs work.' }),
+          media('profile.avatarUrl', 'Locked picture', { lock: 'profile.avatarLock', hint: 'Pictures and GIFs work.' }),
           btn('Use my current Discord picture', function () { snapshot(Site.discordAvatar(512), 'profile.avatarUrl', 'profile.avatarLock'); }),
           chk('theme.grayscalePfp', 'Black and white until hovered')]),
         group('Decoration', [
           chk('profile.decoShow', 'Show decoration'),
           chk('profile.decoLock', 'Lock decoration', 'On: uses the picture below instead of your Discord decoration. Leave it empty to show none.'),
-          media('profile.decoUrl', 'Locked decoration', { hint: 'A transparent PNG or APNG frame, like Discord\'s.' }),
+          media('profile.decoUrl', 'Locked decoration', { lock: 'profile.decoLock', hint: 'A transparent PNG or APNG frame, like Discord\'s.' }),
           btn('Use my current Discord decoration', function () {
             var d = Site.user && Site.user.avatar_decoration_data;
             if (!d) return status('you have no Discord decoration right now', 'bad');
@@ -254,7 +284,7 @@
       return [
         group('Banner', [chk('hero.show', 'Show the first screen'),
           chk('hero.bannerLock', 'Lock banner', 'On: shows the banner below. Off: uses your profile picture and changes with it.'),
-          media('hero.bannerUrl', 'Banner picture or video', { hint: 'Picture, GIF, or an MP4 or WebM video.' }),
+          media('hero.bannerUrl', 'Banner picture or video', { lock: 'hero.bannerLock', hint: 'Picture, GIF, or an MP4 or WebM video.' }),
           chk('hero.halftone', 'Halftone dots effect')]),
         group('Page background', [media('theme.bgImage', 'Background picture or video', { hint: 'Leave empty for a plain colour.' }),
           rng('theme.bgDim', 'Darken', 0, 90, 1, '%'), rng('theme.bgBlur', 'Blur', 0, 40, 1, 'px'),
@@ -273,7 +303,8 @@
         group('Presets', [row]),
         group('Colours', [col('theme.bg', 'Background'), col('theme.card', 'Cards'), col('theme.ink', 'Text'), col('theme.soft', 'Soft text'),
           col('theme.mute', 'Faded text'), col('theme.line', 'Lines'), col('theme.accent', 'Accent')]),
-        group('Style', [sel('theme.font', 'Font', FONTS.map(function (f) { return [f, f]; })), rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'),
+        group('Style', [sel('theme.layout', 'Layout', [['panel', 'Card with Discord status at the side'], ['long', 'One long card'], ['bubble', 'Card with your Discord status as a thought bubble']]),
+          note('Long card hides the Discord status panel and puts other widgets under the card.'), sel('theme.font', 'Font', FONTS.map(function (f) { return [f, f]; })), rng('theme.radius', 'Corner roundness', 0, 40, 1, 'px'),
           chk('theme.dots', 'Section dots on the right')]),
         group('Enter screen', [chk('enter.show', 'Show "click to enter"', 'Clicking it also starts the music.'), txt('enter.text', 'Enter text')])
       ];
@@ -281,7 +312,7 @@
     tab: function () {
       return [group('Browser tab', [txt('tab.title', 'Tab title'), chk('tab.typing', 'Typing animation in the tab'),
         chk('tab.iconLock', 'Lock tab icon', 'On: uses the icon below. Off: uses your Discord picture, rounded, and changes with it.'),
-        media('tab.iconUrl', 'Tab icon', { hint: 'A small square picture works best.' })])];
+        media('tab.iconUrl', 'Tab icon', { lock: 'tab.iconLock', hint: 'A small square picture works best.' })])];
     },
     links: function () {
       return [group('Connections', [list('links', function (p, it) {
@@ -421,7 +452,7 @@
     body.scrollTop = y;
   }
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=4' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=5' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     panel = h('aside', { class: 'ed', 'aria-label': 'Site editor' }, [

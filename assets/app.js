@@ -9,7 +9,7 @@
     tab: { title: 'Vloxsin', typing: false, iconLock: false, iconUrl: 'assets/favicon.png' },
     enter: { show: true, text: 'click to enter' },
     theme: { preset: 'light', bg: '#ffffff', card: '#ffffff', ink: '#0b0b0b', soft: '#3a3a3a', mute: '#8a8a8a', line: '#e4e4e4', accent: '#0b0b0b',
-      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true },
+      font: 'Montserrat', radius: 26, grayscalePfp: true, bgImage: '', bgDim: 0, bgBlur: 0, glass: false, effect: 'none', dots: true, layout: 'panel' },
     hero: { show: true, words: ['vloxsin', 'caulculas', 'fear.moe.page'], cue: 'scroll for information', bannerLock: false, bannerUrl: '', halftone: true },
     profile: { name: 'Vloxsin', nameLock: true, avatarLock: false, avatarUrl: 'assets/avatar.png', decoShow: true, decoLock: false, decoUrl: '',
       statusDot: true, tagline: 'If I die unknown and a virgin atleast I tried', location: 'Earth', bio: [] },
@@ -229,13 +229,33 @@
   function renderWidgets() {
     var side = $('side'); side.innerHTML = '';
     var list = (Site.cfg.widgets || []);
+    // layouts: panel = card with the Discord status at the side, long = one long card,
+    // bubble = your Discord status as a thought bubble inside the card
+    var lay = ({ panel: 1, long: 1, bubble: 1 })[Site.cfg.theme.layout] ? Site.cfg.theme.layout : 'panel';
+    $('grid').setAttribute('data-layout', lay);
+    renderThought(lay);
     list.forEach(function (w, i) {
+      if (lay !== 'panel' && w.type === 'discord') return;
       var node = widget(w);
       if (node) { node.setAttribute('data-reveal', ''); node.style.setProperty('--i', i + 1); if (Site.revealed) node.classList.add('in'); side.appendChild(node); }
     });
-    $('grid').classList.toggle('has-side', side.children.length > 0);
+    $('grid').classList.toggle('has-side', side.children.length > 0 && lay !== 'long');
     clearInterval(clockTimer);
     if (side.querySelector('[data-tz]')) { tickClocks(); clockTimer = setInterval(tickClocks, 1000); }
+  }
+  function renderThought(lay) {
+    var th = $('thought'); if (!th) return;
+    var u = Site.user, pr = Site.presence || {}, txt = '';
+    if (lay === 'bubble' && u) {
+      var acts = pr.activities || [], custom = acts.filter(function (a) { return a.type === 4; })[0];
+      if (custom && (custom.state || custom.emoji)) txt = ((custom.emoji && !custom.emoji.id ? custom.emoji.name + ' ' : '') + (custom.state || '')).trim();
+    }
+    th.innerHTML = '';
+    if (!txt) { th.hidden = true; return; }
+    var st = pr.discord_status || 'offline';
+    th.appendChild(h('span', { class: 'status st-' + st }));
+    th.appendChild(h('span', { class: 'tt', text: txt }));
+    th.hidden = false;
   }
   function tickClocks() {
     document.querySelectorAll('[data-tz]').forEach(function (n) {
@@ -685,7 +705,7 @@
   }
   Site.scrollTo = scrollTo;
   if (window.Lenis && !reduce) {
-    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     lenis.stop();
   }
@@ -718,12 +738,62 @@
     dots.forEach(function (d, n) { d.classList.toggle('on', n === on); });
     clearTimeout(snapT);
     // settle onto a section when you stop between the two
-    if (Site.cfg && Site.cfg.hero.show !== false && !Site.editing) snapT = setTimeout(function () {
+    if (Site.cfg && Site.cfg.hero.show !== false && !Site.editing && !moving) snapT = setTimeout(function () {
+      if (moving) return;
       var yy = scrollY(), top = $('info').offsetTop;
       if (yy > 4 && yy < top - 4) scrollTo(dir > 0 ? (yy > top * .12 ? top : 0) : (yy < top * .88 ? 0 : top), 1.1);
     }, 180);
   }
   if (lenis) lenis.on('scroll', onScroll); else addEventListener('scroll', onScroll, { passive: true });
+
+  /* one wheel turn, swipe or key press moves a whole screen between the banner and the info, like pray.rip */
+  var moving = false, moveT = 0;
+  function paging() { return Site.entered && !Site.editing && Site.cfg && Site.cfg.hero.show !== false && !$('lock').classList.contains('open'); }
+  function skip(t) { return t && t.closest && t.closest('.ed, .lock, [data-lenis-prevent], input, textarea, select, [contenteditable], iframe'); }
+  function page(down) {
+    moving = true; clearTimeout(moveT); clearTimeout(snapT);
+    scrollTo(down ? $('info').offsetTop : 0, 1.15);
+    moveT = setTimeout(function () { moving = false; }, 1200);
+  }
+  // which way a gesture should page, or 0 to let the page scroll normally
+  function want(dy) {
+    var y = scrollY(), top = $('info').offsetTop;
+    if (y < top - 2) return dy > 0 ? 1 : -1;
+    if (dy < 0 && y <= top + 2) return -1;
+    return 0;
+  }
+  addEventListener('wheel', function (e) {
+    if (!paging() || e.ctrlKey || skip(e.target)) return;
+    if (moving) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    var w = want(e.deltaY); if (!w) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (Math.abs(e.deltaY) < 3) return;
+    var y = scrollY();
+    if (w > 0 || y > 1) page(w > 0);
+  }, { passive: false, capture: true });
+  var ty = null;
+  addEventListener('touchstart', function (e) { ty = paging() && !skip(e.target) && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', function (e) {
+    if (ty === null) return;
+    var dy = ty - e.touches[0].clientY;
+    if (moving || want(dy)) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', function (e) {
+    if (ty === null || moving) return;
+    var dy = ty - e.changedTouches[0].clientY; ty = null;
+    if (Math.abs(dy) < 40) return;
+    var w = want(dy);
+    if (w && (w > 0 || scrollY() > 1)) page(w > 0);
+  }, { passive: true });
+  addEventListener('keydown', function (e) {
+    if (!paging() || skip(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key, dy = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
+    if (!dy) return;
+    if (/^(BUTTON|A)$/.test((e.target && e.target.tagName) || '') && k === ' ') return;
+    var w = want(dy); if (!w) return;
+    e.preventDefault();
+    if (!moving && (w > 0 || scrollY() > 1)) page(w > 0);
+  });
 
   /* ---------------- enter ---------------- */
   function enter(silent) {
@@ -779,7 +849,7 @@
   function openEditor() {
     if (window.SiteEditor) return window.SiteEditor.open();
     if (editorLoading) return; editorLoading = true;
-    var s = h('script', { src: 'assets/editor.js?v=4' });
+    var s = h('script', { src: 'assets/editor.js?v=5' });
     s.onload = function () { window.SiteEditor.open(); };
     s.onerror = function () { editorLoading = false; alert('Could not load the editor. Check your connection and try again.'); };
     document.body.appendChild(s);

@@ -215,3 +215,16 @@ main { position: relative; z-index: 1; }
 body.glass .card, body.glass .credit { background: color-mix(in srgb, var(--card) 68%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
 .player.idle .row { display: none; }
 .player.idle .lyrics { height: 44px; margin-top: 4px; }
+
+/* layouts */
+.grid[data-layout="long"] .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.grid[data-layout="long"] .side:empty { display: none; }
+.thought { position: relative; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin: -6px 0 20px;
+  padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--soft); font-size: 14px;
+  animation: thoughtIn .7s var(--ease) both; }
+.thought[hidden] { display: none; }
+.thought::before { content: ''; position: absolute; left: 18px; top: -7px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); }
+.thought::after { content: ''; position: absolute; left: 12px; top: -14px; width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); }
+.thought .status { position: static; flex: none; width: 10px; height: 10px; border-width: 0; }
+.thought .tt { overflow-wrap: anywhere; }
+@keyframes thoughtIn { from { opacity: 0; transform: translateY(6px) scale(.96); } }
