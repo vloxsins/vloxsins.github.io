@@ -141,10 +141,10 @@
     "shuffle": false,
     "queue": [
       {
-        "url": "https://open.spotify.com/track/0TWwZozgRkMjl4n6ONWHhC?si=26ad16a2ae1e498c",
-        "title": "Entropy (2014 Original)",
-        "artist": "Awkward Marina",
-        "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02289dc927219e7ba04f2c6b24"
+        "url": "https://open.spotify.com/album/4BHrkOnaTMabgNf5pZkpEO?si=wzE-mBICTs6TpRdELd2prQ",
+        "title": "Dead To Me (Ft. Lox Chatterbox)",
+        "artist": "Fraxo, Whales, Lox Chatterbox",
+        "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e024e75a7c09258fbb6be609b0d"
       }
     ]
   },
