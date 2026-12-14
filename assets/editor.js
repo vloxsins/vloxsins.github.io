@@ -939,7 +939,7 @@
   }
 
   function build() {
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=11' }));
+    document.head.appendChild(h('link', { rel: 'stylesheet', href: 'assets/editor.css?v=12' }));
     statusEl = h('span', { class: 'ed-st' });
     body = h('div', { class: 'ed-body', 'data-lenis-prevent': '' });
     ind = h('span', { class: 'ed-ind' });
